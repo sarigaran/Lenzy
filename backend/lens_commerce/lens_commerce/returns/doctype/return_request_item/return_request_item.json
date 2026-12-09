@@ -1,0 +1,63 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-08 21:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "sales_order_item",
+  "product_variant",
+  "qty",
+  "condition",
+  "accepted_qty"
+ ],
+ "fields": [
+  {
+   "fieldname": "sales_order_item",
+   "fieldtype": "Data",
+   "label": "Sales Order Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "product_variant",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Product Variant",
+   "options": "Product Variant"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Qty",
+   "reqd": 1
+  },
+  {
+   "default": "Sealed",
+   "fieldname": "condition",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Condition",
+   "options": "Sealed\nOpened\nDamaged"
+  },
+  {
+   "fieldname": "accepted_qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Accepted Qty"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Returns",
+ "name": "Return Request Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

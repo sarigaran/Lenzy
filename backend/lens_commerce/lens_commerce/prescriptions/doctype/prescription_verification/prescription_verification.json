@@ -1,0 +1,168 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "RXV-.#####",
+ "creation": "2026-12-08 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "prescription",
+  "sales_order",
+  "verifier",
+  "column_break_76",
+  "status",
+  "method",
+  "decided_on",
+  "section_break_77",
+  "legible",
+  "within_validity",
+  "column_break_78",
+  "prescriber_details_present",
+  "values_match_order",
+  "section_break_79",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "prescription",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Prescription",
+   "options": "Prescription",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "verifier",
+   "fieldtype": "Link",
+   "label": "Verifier",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_76",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Pending\nUnder Review\nNeeds Info\nApproved\nRejected",
+   "read_only": 1
+  },
+  {
+   "default": "Document Review",
+   "fieldname": "method",
+   "fieldtype": "Select",
+   "label": "Method",
+   "options": "Document Review\nPrescriber Call"
+  },
+  {
+   "fieldname": "decided_on",
+   "fieldtype": "Datetime",
+   "label": "Decided On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_77",
+   "fieldtype": "Section Break",
+   "label": "Checklist"
+  },
+  {
+   "fieldname": "legible",
+   "fieldtype": "Check",
+   "label": "Document legible"
+  },
+  {
+   "fieldname": "within_validity",
+   "fieldtype": "Check",
+   "label": "Within validity period"
+  },
+  {
+   "fieldname": "column_break_78",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "prescriber_details_present",
+   "fieldtype": "Check",
+   "label": "Prescriber details present"
+  },
+  {
+   "fieldname": "values_match_order",
+   "fieldtype": "Check",
+   "label": "Values match order"
+  },
+  {
+   "fieldname": "section_break_79",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Prescriptions",
+ "name": "Prescription Verification",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Lens Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Optometrist",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Order Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

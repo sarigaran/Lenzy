@@ -1,0 +1,24 @@
+# local bench (dev only)
+frappe-bench/
+# secrets
+.secrets/
+.env
+.env.*
+!.env.example
+*.pem
+# node / next
+node_modules/
+frontend/.next/
+frontend/out/
+# python
+__pycache__/
+*.pyc
+.venv/
+# os / editor
+.DS_Store
+.idea/
+.vscode/
+# graphify cache
+graphify-out/cache/
+# playwright mcp artifacts
+.playwright-mcp/

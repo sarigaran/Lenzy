@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lens Commerce">
+  <defs>
+    <linearGradient id="lc-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#lc-bg)"/>
+  <!-- eye -->
+  <path d="M8 32c5.6-8.6 14-13 24-13s18.4 4.4 24 13c-5.6 8.6-14 13-24 13S13.6 40.6 8 32z" fill="#FFFFFF"/>
+  <!-- iris + pupil -->
+  <circle cx="32" cy="32" r="9" fill="#0E7490"/>
+  <circle cx="32" cy="32" r="4" fill="#083344"/>
+  <circle cx="29" cy="29" r="1.8" fill="#FFFFFF"/>
+  <!-- contact lens ring -->
+  <circle cx="32" cy="32" r="12.5" fill="none" stroke="#67E8F9" stroke-width="2.2" stroke-dasharray="58 21" stroke-linecap="round" transform="rotate(-120 32 32)"/>
+</svg>

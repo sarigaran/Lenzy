@@ -1,0 +1,385 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "PRD-.#####",
+ "creation": "2026-12-08 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_25",
+  "product_name",
+  "slug",
+  "brand",
+  "category",
+  "column_break_26",
+  "product_type",
+  "lens_type",
+  "replacement_schedule",
+  "pack_size",
+  "requires_prescription",
+  "section_break_27",
+  "mrp",
+  "selling_price",
+  "column_break_28",
+  "gst_rate",
+  "hsn_code",
+  "section_break_29",
+  "is_published",
+  "is_featured",
+  "column_break_30",
+  "published_on",
+  "avg_rating",
+  "review_count",
+  "tab_31",
+  "images",
+  "short_description",
+  "description",
+  "seo_title",
+  "seo_description",
+  "tab_32",
+  "lens_specification",
+  "device_license_no",
+  "country_of_origin",
+  "column_break_33",
+  "manufacturer_name",
+  "manufacturer_address",
+  "importer_name",
+  "importer_address"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_25",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "product_name",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "label": "Product Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "slug",
+   "fieldtype": "Data",
+   "label": "Slug",
+   "unique": 1
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Brand",
+   "options": "Brand",
+   "reqd": 1
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Category",
+   "options": "Product Category",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_26",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Contact Lens",
+   "fieldname": "product_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Product Type",
+   "options": "Contact Lens\nLens Solution\nAccessory",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.product_type=='Contact Lens'",
+   "fieldname": "lens_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Lens Type",
+   "options": "\nSpherical\nToric\nMultifocal\nColoured\nPlano Cosmetic"
+  },
+  {
+   "depends_on": "eval:doc.product_type=='Contact Lens'",
+   "fieldname": "replacement_schedule",
+   "fieldtype": "Select",
+   "label": "Replacement Schedule",
+   "options": "\nDaily\nBi-weekly\nMonthly\nQuarterly\nYearly"
+  },
+  {
+   "description": "Lenses per box, or ml for solutions",
+   "fieldname": "pack_size",
+   "fieldtype": "Int",
+   "label": "Pack Size"
+  },
+  {
+   "default": "1",
+   "fieldname": "requires_prescription",
+   "fieldtype": "Check",
+   "label": "Requires Prescription"
+  },
+  {
+   "fieldname": "section_break_27",
+   "fieldtype": "Section Break",
+   "label": "Pricing & Tax"
+  },
+  {
+   "description": "Inclusive of all taxes",
+   "fieldname": "mrp",
+   "fieldtype": "Currency",
+   "label": "MRP",
+   "non_negative": 1,
+   "options": "INR",
+   "reqd": 1
+  },
+  {
+   "fieldname": "selling_price",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Selling Price",
+   "non_negative": 1,
+   "options": "INR",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_28",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gst_rate",
+   "fieldtype": "Percent",
+   "label": "GST Rate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hsn_code",
+   "fieldtype": "Data",
+   "label": "HSN Code",
+   "length": 8,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_29",
+   "fieldtype": "Section Break",
+   "label": "Publishing"
+  },
+  {
+   "fieldname": "is_published",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Is Published"
+  },
+  {
+   "fieldname": "is_featured",
+   "fieldtype": "Check",
+   "label": "Is Featured"
+  },
+  {
+   "fieldname": "column_break_30",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "published_on",
+   "fieldtype": "Datetime",
+   "label": "Published On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "avg_rating",
+   "fieldtype": "Float",
+   "label": "Avg Rating",
+   "precision": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "review_count",
+   "fieldtype": "Int",
+   "label": "Review Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tab_31",
+   "fieldtype": "Tab Break",
+   "label": "Content"
+  },
+  {
+   "fieldname": "images",
+   "fieldtype": "Table",
+   "label": "Images",
+   "options": "Product Image"
+  },
+  {
+   "fieldname": "short_description",
+   "fieldtype": "Small Text",
+   "label": "Short Description"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "label": "Description"
+  },
+  {
+   "fieldname": "seo_title",
+   "fieldtype": "Data",
+   "label": "SEO Title"
+  },
+  {
+   "fieldname": "seo_description",
+   "fieldtype": "Small Text",
+   "label": "SEO Description"
+  },
+  {
+   "fieldname": "tab_32",
+   "fieldtype": "Tab Break",
+   "label": "Regulatory"
+  },
+  {
+   "fieldname": "lens_specification",
+   "fieldtype": "Link",
+   "label": "Lens Specification",
+   "options": "Lens Specification",
+   "read_only": 1
+  },
+  {
+   "fieldname": "device_license_no",
+   "fieldtype": "Data",
+   "label": "Medical Device Licence No"
+  },
+  {
+   "fieldname": "country_of_origin",
+   "fieldtype": "Data",
+   "label": "Country Of Origin",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_33",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "manufacturer_name",
+   "fieldtype": "Data",
+   "label": "Manufacturer Name"
+  },
+  {
+   "fieldname": "manufacturer_address",
+   "fieldtype": "Small Text",
+   "label": "Manufacturer Address"
+  },
+  {
+   "fieldname": "importer_name",
+   "fieldtype": "Data",
+   "label": "Importer Name"
+  },
+  {
+   "fieldname": "importer_address",
+   "fieldtype": "Small Text",
+   "label": "Importer Address"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Product Catalog",
+ "name": "Product",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Lens Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Catalog Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Order Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Agent"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Finance"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Optometrist"
+  }
+ ],
+ "search_fields": "product_name,brand",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "product_name",
+ "track_changes": 1
+}

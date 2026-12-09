@@ -1,0 +1,277 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "CUST-.#####",
+ "creation": "2026-12-08 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "full_name",
+  "email",
+  "mobile",
+  "column_break_12",
+  "date_of_birth",
+  "gender",
+  "is_blocked",
+  "customer_since",
+  "section_break_13",
+  "default_shipping_address",
+  "column_break_14",
+  "default_billing_address",
+  "section_break_15",
+  "privacy_consent_version",
+  "privacy_consent_at",
+  "column_break_16",
+  "marketing_consent",
+  "marketing_consent_at",
+  "erasure_requested_on",
+  "section_break_17",
+  "email_verified",
+  "email_verified_on",
+  "column_break_18",
+  "email_verification_hash",
+  "email_verification_sent_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "label": "Full Name",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "user.email",
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Email",
+   "options": "Email",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mobile",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "label": "Mobile",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_12",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Date Of Birth"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Gender",
+   "options": "\nFemale\nMale\nOther\nPrefer not to say"
+  },
+  {
+   "fieldname": "is_blocked",
+   "fieldtype": "Check",
+   "label": "Is Blocked",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "customer_since",
+   "fieldtype": "Date",
+   "label": "Customer Since",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_13",
+   "fieldtype": "Section Break",
+   "label": "Default Addresses"
+  },
+  {
+   "fieldname": "default_shipping_address",
+   "fieldtype": "Link",
+   "label": "Default Shipping Address",
+   "options": "Customer Address"
+  },
+  {
+   "fieldname": "column_break_14",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_billing_address",
+   "fieldtype": "Link",
+   "label": "Default Billing Address",
+   "options": "Customer Address"
+  },
+  {
+   "fieldname": "section_break_15",
+   "fieldtype": "Section Break",
+   "label": "Consent (DPDP)"
+  },
+  {
+   "fieldname": "privacy_consent_version",
+   "fieldtype": "Data",
+   "label": "Privacy Consent Version",
+   "reqd": 1
+  },
+  {
+   "fieldname": "privacy_consent_at",
+   "fieldtype": "Datetime",
+   "label": "Privacy Consent At",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_16",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "marketing_consent",
+   "fieldtype": "Check",
+   "label": "Marketing Consent"
+  },
+  {
+   "fieldname": "marketing_consent_at",
+   "fieldtype": "Datetime",
+   "label": "Marketing Consent At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "erasure_requested_on",
+   "fieldtype": "Datetime",
+   "label": "Erasure Requested On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_17",
+   "fieldtype": "Section Break",
+   "label": "Email Verification"
+  },
+  {
+   "fieldname": "email_verified",
+   "fieldtype": "Check",
+   "label": "Email Verified",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_verified_on",
+   "fieldtype": "Datetime",
+   "label": "Email Verified On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email_verification_hash",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Email Verification Hash",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_verification_sent_on",
+   "fieldtype": "Datetime",
+   "hidden": 1,
+   "label": "Email Verification Sent On",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Customer Accounts",
+ "name": "Customer Profile",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Lens Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Order Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Agent"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Finance"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Lens Admin",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Support Agent"
+  }
+ ],
+ "search_fields": "full_name,mobile,email",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "full_name",
+ "track_changes": 1
+}

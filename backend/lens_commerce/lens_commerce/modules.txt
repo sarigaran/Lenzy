@@ -1,0 +1,14 @@
+Lens Core
+Customer Accounts
+Product Catalog
+Suppliers
+Inventory
+Prescriptions
+Shopping Cart
+Orders
+Purchasing
+Fulfilment
+Shipments
+Lens Payments
+Returns
+Reports

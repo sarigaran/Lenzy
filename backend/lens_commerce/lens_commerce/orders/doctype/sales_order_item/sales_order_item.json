@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-08 21:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "product",
+  "product_variant",
+  "sku",
+  "line_group",
+  "eye",
+  "qty",
+  "prescription",
+  "column_break_84",
+  "mrp",
+  "unit_price",
+  "discount_amount",
+  "taxable_value",
+  "gst_rate",
+  "tax_amount",
+  "amount",
+  "section_break_85",
+  "item_status",
+  "fulfilment",
+  "assigned_supplier",
+  "returned_qty"
+ ],
+ "fields": [
+  {
+   "fieldname": "product",
+   "fieldtype": "Link",
+   "label": "Product",
+   "options": "Product",
+   "reqd": 1
+  },
+  {
+   "fieldname": "product_variant",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Product Variant",
+   "options": "Product Variant",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "product_variant.sku",
+   "fieldname": "sku",
+   "fieldtype": "Data",
+   "label": "SKU",
+   "read_only": 1
+  },
+  {
+   "fieldname": "line_group",
+   "fieldtype": "Data",
+   "label": "Line Group"
+  },
+  {
+   "default": "N/A",
+   "fieldname": "eye",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Eye",
+   "options": "N/A\nRight\nLeft\nBoth"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Qty",
+   "reqd": 1
+  },
+  {
+   "fieldname": "prescription",
+   "fieldtype": "Link",
+   "label": "Prescription",
+   "options": "Prescription"
+  },
+  {
+   "fieldname": "column_break_84",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mrp",
+   "fieldtype": "Currency",
+   "label": "MRP",
+   "options": "INR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_price",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Unit Price",
+   "options": "INR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "discount_amount",
+   "fieldtype": "Currency",
+   "label": "Discount Amount",
+   "options": "INR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "taxable_value",
+   "fieldtype": "Currency",
+   "label": "Taxable Value",
+   "options": "INR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gst_rate",
+   "fieldtype": "Percent",
+   "label": "GST Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax_amount",
+   "fieldtype": "Currency",
+   "label": "Tax Amount",
+   "options": "INR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "options": "INR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_85",
+   "fieldtype": "Section Break",
+   "label": "Fulfilment"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Pending",
+   "fieldname": "item_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Item Status",
+   "options": "Pending\nReserved\nOrdered\nDispatched\nDelivered\nCancelled\nReturn Requested\nReturned",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "fulfilment",
+   "fieldtype": "Link",
+   "label": "Fulfilment",
+   "options": "Fulfilment",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "assigned_supplier",
+   "fieldtype": "Link",
+   "label": "Assigned Supplier",
+   "options": "Supplier"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "returned_qty",
+   "fieldtype": "Int",
+   "label": "Returned Qty",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Orders",
+ "name": "Sales Order Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

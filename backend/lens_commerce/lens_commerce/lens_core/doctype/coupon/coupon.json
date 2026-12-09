@@ -1,0 +1,237 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:code",
+ "creation": "2026-12-08 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "code",
+  "is_active",
+  "description",
+  "section_break_5",
+  "discount_type",
+  "discount_value",
+  "max_discount_amount",
+  "column_break_6",
+  "min_order_value",
+  "first_order_only",
+  "section_break_7",
+  "valid_from",
+  "valid_to",
+  "column_break_8",
+  "usage_limit_total",
+  "usage_limit_per_customer",
+  "used_count",
+  "section_break_9",
+  "applicable_brands",
+  "applicable_categories",
+  "applicable_products"
+ ],
+ "fields": [
+  {
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Code",
+   "length": 20,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break",
+   "label": "Discount"
+  },
+  {
+   "fieldname": "discount_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Discount Type",
+   "options": "Percentage\nFixed Amount\nFree Shipping",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.discount_type!='Free Shipping'",
+   "fieldname": "discount_value",
+   "fieldtype": "Float",
+   "label": "Discount Value",
+   "non_negative": 1
+  },
+  {
+   "depends_on": "eval:doc.discount_type=='Percentage'",
+   "fieldname": "max_discount_amount",
+   "fieldtype": "Currency",
+   "label": "Max Discount Amount",
+   "non_negative": 1,
+   "options": "INR"
+  },
+  {
+   "fieldname": "column_break_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "min_order_value",
+   "fieldtype": "Currency",
+   "label": "Min Order Value",
+   "non_negative": 1,
+   "options": "INR"
+  },
+  {
+   "fieldname": "first_order_only",
+   "fieldtype": "Check",
+   "label": "First Order Only"
+  },
+  {
+   "fieldname": "section_break_7",
+   "fieldtype": "Section Break",
+   "label": "Validity & Limits"
+  },
+  {
+   "fieldname": "valid_from",
+   "fieldtype": "Date",
+   "label": "Valid From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "valid_to",
+   "fieldtype": "Date",
+   "label": "Valid To",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "0 = unlimited",
+   "fieldname": "usage_limit_total",
+   "fieldtype": "Int",
+   "label": "Usage Limit Total",
+   "non_negative": 1
+  },
+  {
+   "default": "1",
+   "description": "0 = unlimited",
+   "fieldname": "usage_limit_per_customer",
+   "fieldtype": "Int",
+   "label": "Usage Limit Per Customer",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "used_count",
+   "fieldtype": "Int",
+   "label": "Used Count",
+   "read_only": 1
+  },
+  {
+   "description": "Leave empty to apply to all products",
+   "fieldname": "section_break_9",
+   "fieldtype": "Section Break",
+   "label": "Applicability"
+  },
+  {
+   "fieldname": "applicable_brands",
+   "fieldtype": "Table MultiSelect",
+   "label": "Applicable Brands",
+   "options": "Coupon Brand"
+  },
+  {
+   "fieldname": "applicable_categories",
+   "fieldtype": "Table MultiSelect",
+   "label": "Applicable Categories",
+   "options": "Coupon Category"
+  },
+  {
+   "fieldname": "applicable_products",
+   "fieldtype": "Table MultiSelect",
+   "label": "Applicable Products",
+   "options": "Coupon Product"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Lens Core",
+ "name": "Coupon",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Lens Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Catalog Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Order Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Agent"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Finance"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

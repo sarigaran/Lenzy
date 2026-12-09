@@ -1,0 +1,228 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "LSPEC-.#####",
+ "creation": "2026-12-08 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "product",
+  "material",
+  "water_content_pct",
+  "dk_t",
+  "column_break_34",
+  "center_thickness_mm",
+  "wear_modality",
+  "uv_protection",
+  "tint",
+  "section_break_35",
+  "sph_min",
+  "sph_max",
+  "column_break_36",
+  "sph_step",
+  "sph_step_change_at",
+  "include_plano",
+  "section_break_37",
+  "parameter_options"
+ ],
+ "fields": [
+  {
+   "fieldname": "product",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Product",
+   "options": "Product",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "material",
+   "fieldtype": "Data",
+   "label": "Material"
+  },
+  {
+   "fieldname": "water_content_pct",
+   "fieldtype": "Percent",
+   "label": "Water Content"
+  },
+  {
+   "fieldname": "dk_t",
+   "fieldtype": "Float",
+   "label": "Dk/t"
+  },
+  {
+   "fieldname": "column_break_34",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "center_thickness_mm",
+   "fieldtype": "Float",
+   "label": "Center Thickness (mm)",
+   "precision": "3"
+  },
+  {
+   "fieldname": "wear_modality",
+   "fieldtype": "Select",
+   "label": "Wear Modality",
+   "options": "Daily Wear\nExtended Wear"
+  },
+  {
+   "fieldname": "uv_protection",
+   "fieldtype": "Check",
+   "label": "UV Protection"
+  },
+  {
+   "fieldname": "tint",
+   "fieldtype": "Data",
+   "label": "Tint"
+  },
+  {
+   "fieldname": "section_break_35",
+   "fieldtype": "Section Break",
+   "label": "Sphere Range"
+  },
+  {
+   "fieldname": "sph_min",
+   "fieldtype": "Float",
+   "label": "SPH Min",
+   "precision": "2"
+  },
+  {
+   "fieldname": "sph_max",
+   "fieldtype": "Float",
+   "label": "SPH Max",
+   "precision": "2"
+  },
+  {
+   "fieldname": "column_break_36",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0.25",
+   "fieldname": "sph_step",
+   "fieldtype": "Float",
+   "label": "SPH Step",
+   "precision": "2"
+  },
+  {
+   "default": "6",
+   "fieldname": "sph_step_change_at",
+   "fieldtype": "Float",
+   "label": "Step 0.50 Beyond (\u00b1)",
+   "precision": "2"
+  },
+  {
+   "fieldname": "include_plano",
+   "fieldtype": "Check",
+   "label": "Include 0.00 (Plano)"
+  },
+  {
+   "fieldname": "section_break_37",
+   "fieldtype": "Section Break",
+   "label": "Other Parameters"
+  },
+  {
+   "fieldname": "parameter_options",
+   "fieldtype": "Table",
+   "label": "Parameter Options",
+   "options": "Lens Parameter Option"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Product Catalog",
+ "name": "Lens Specification",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Lens Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Catalog Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Order Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Support Agent"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Finance"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Optometrist"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

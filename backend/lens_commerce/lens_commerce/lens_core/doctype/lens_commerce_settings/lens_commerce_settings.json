@@ -1,0 +1,281 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-08 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "seller_section",
+  "seller_legal_name",
+  "seller_gstin",
+  "seller_state",
+  "seller_column",
+  "seller_address",
+  "seller_medical_device_license_no",
+  "grievance_section",
+  "grievance_officer_name",
+  "grievance_officer_email",
+  "grievance_column",
+  "grievance_officer_phone",
+  "inventory_section",
+  "min_shelf_life_days",
+  "reservation_timeout_minutes",
+  "allow_direct_supplier_shipping",
+  "inventory_column",
+  "rx_required_mode",
+  "rx_validity_months",
+  "min_customer_age",
+  "checkout_section",
+  "free_shipping_threshold",
+  "default_shipping_charge",
+  "return_window_days",
+  "checkout_column",
+  "cod_enabled",
+  "cod_max_order_value",
+  "cod_charge",
+  "payment_section",
+  "active_payment_gateway",
+  "storefront_section",
+  "storefront_url",
+  "privacy_policy_version",
+  "storefront_revalidate_url",
+  "revalidate_secret"
+ ],
+ "fields": [
+  {
+   "fieldname": "seller_section",
+   "fieldtype": "Section Break",
+   "label": "Seller"
+  },
+  {
+   "fieldname": "seller_legal_name",
+   "fieldtype": "Data",
+   "label": "Seller Legal Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "seller_gstin",
+   "fieldtype": "Data",
+   "label": "Seller GSTIN",
+   "reqd": 1,
+   "length": 15
+  },
+  {
+   "fieldname": "seller_state",
+   "fieldtype": "Select",
+   "label": "Seller State",
+   "options": "Andaman and Nicobar Islands\nAndhra Pradesh\nArunachal Pradesh\nAssam\nBihar\nChandigarh\nChhattisgarh\nDadra and Nagar Haveli and Daman and Diu\nDelhi\nGoa\nGujarat\nHaryana\nHimachal Pradesh\nJammu and Kashmir\nJharkhand\nKarnataka\nKerala\nLadakh\nLakshadweep\nMadhya Pradesh\nMaharashtra\nManipur\nMeghalaya\nMizoram\nNagaland\nOdisha\nPuducherry\nPunjab\nRajasthan\nSikkim\nTamil Nadu\nTelangana\nTripura\nUttar Pradesh\nUttarakhand\nWest Bengal",
+   "reqd": 1
+  },
+  {
+   "fieldname": "seller_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "seller_address",
+   "fieldtype": "Small Text",
+   "label": "Seller Address",
+   "reqd": 1
+  },
+  {
+   "fieldname": "seller_medical_device_license_no",
+   "fieldtype": "Data",
+   "label": "Medical Device Sale Licence No"
+  },
+  {
+   "fieldname": "grievance_section",
+   "fieldtype": "Section Break",
+   "label": "Grievance Officer"
+  },
+  {
+   "fieldname": "grievance_officer_name",
+   "fieldtype": "Data",
+   "label": "Name"
+  },
+  {
+   "fieldname": "grievance_officer_email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "grievance_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "grievance_officer_phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "inventory_section",
+   "fieldtype": "Section Break",
+   "label": "Inventory & Prescriptions"
+  },
+  {
+   "fieldname": "min_shelf_life_days",
+   "fieldtype": "Int",
+   "label": "Minimum Remaining Shelf Life (Days)",
+   "reqd": 1,
+   "description": "Batches expiring sooner than this are never allocated to orders."
+  },
+  {
+   "fieldname": "reservation_timeout_minutes",
+   "fieldtype": "Int",
+   "label": "Unpaid Reservation Timeout (Minutes)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "allow_direct_supplier_shipping",
+   "fieldtype": "Check",
+   "label": "Allow Direct Supplier-to-Customer Shipping"
+  },
+  {
+   "fieldname": "inventory_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rx_required_mode",
+   "fieldtype": "Select",
+   "label": "Prescription Required For",
+   "options": "All Lens Orders\nToric & Multifocal Only\nOptional",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rx_validity_months",
+   "fieldtype": "Int",
+   "label": "Prescription Validity (Months)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "min_customer_age",
+   "fieldtype": "Int",
+   "label": "Minimum Customer Age",
+   "reqd": 1
+  },
+  {
+   "fieldname": "checkout_section",
+   "fieldtype": "Section Break",
+   "label": "Checkout"
+  },
+  {
+   "fieldname": "free_shipping_threshold",
+   "fieldtype": "Currency",
+   "label": "Free Shipping Above",
+   "options": "INR"
+  },
+  {
+   "fieldname": "default_shipping_charge",
+   "fieldtype": "Currency",
+   "label": "Default Shipping Charge",
+   "options": "INR"
+  },
+  {
+   "fieldname": "return_window_days",
+   "fieldtype": "Int",
+   "label": "Return Window (Days)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "checkout_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cod_enabled",
+   "fieldtype": "Check",
+   "label": "Cash on Delivery Enabled"
+  },
+  {
+   "fieldname": "cod_max_order_value",
+   "fieldtype": "Currency",
+   "label": "COD Max Order Value",
+   "options": "INR",
+   "depends_on": "cod_enabled"
+  },
+  {
+   "fieldname": "cod_charge",
+   "fieldtype": "Currency",
+   "label": "COD Charge",
+   "options": "INR",
+   "depends_on": "cod_enabled"
+  },
+  {
+   "fieldname": "payment_section",
+   "fieldtype": "Section Break",
+   "label": "Payments"
+  },
+  {
+   "fieldname": "active_payment_gateway",
+   "fieldtype": "Select",
+   "label": "Active Payment Gateway",
+   "options": "Manual\nRazorpay\nCashfree",
+   "reqd": 1,
+   "description": "Only Manual (COD / bank transfer) is implemented."
+  },
+  {
+   "fieldname": "storefront_section",
+   "fieldtype": "Section Break",
+   "label": "Storefront"
+  },
+  {
+   "fieldname": "storefront_url",
+   "fieldtype": "Data",
+   "label": "Storefront URL",
+   "options": "URL",
+   "description": "Used in customer emails, e.g. https://www.example.in"
+  },
+  {
+   "fieldname": "privacy_policy_version",
+   "fieldtype": "Data",
+   "label": "Privacy Policy Version",
+   "reqd": 1,
+   "description": "Recorded with each customer's consent. Bump when the policy changes."
+  },
+  {
+   "fieldname": "storefront_revalidate_url",
+   "fieldtype": "Data",
+   "label": "Storefront Revalidate URL",
+   "options": "URL"
+  },
+  {
+   "fieldname": "revalidate_secret",
+   "fieldtype": "Password",
+   "label": "Revalidate Secret"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Lens Core",
+ "name": "Lens Commerce Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Lens Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

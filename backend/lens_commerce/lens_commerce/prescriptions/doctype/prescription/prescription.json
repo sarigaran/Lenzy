@@ -1,0 +1,357 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "RX-.YYYY.-.#####",
+ "creation": "2026-12-08 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "customer",
+  "patient_name",
+  "relation",
+  "prescription_type",
+  "column_break_66",
+  "status",
+  "prescription_date",
+  "expiry_date",
+  "is_active",
+  "section_break_67",
+  "prescriber_name",
+  "prescriber_registration_no",
+  "column_break_68",
+  "clinic_name",
+  "section_break_69",
+  "od_sph",
+  "od_cyl",
+  "od_axis",
+  "column_break_70",
+  "od_add",
+  "od_bc",
+  "od_dia",
+  "od_brand",
+  "section_break_71",
+  "os_sph",
+  "os_cyl",
+  "os_axis",
+  "column_break_72",
+  "os_add",
+  "os_bc",
+  "os_dia",
+  "os_brand",
+  "section_break_73",
+  "prescription_file",
+  "section_break_74",
+  "verified_by",
+  "verified_on",
+  "column_break_75",
+  "rejection_reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer Profile",
+   "reqd": 1
+  },
+  {
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Patient Name",
+   "reqd": 1
+  },
+  {
+   "default": "Self",
+   "fieldname": "relation",
+   "fieldtype": "Select",
+   "label": "Relation",
+   "options": "Self\nSpouse\nChild\nParent\nOther"
+  },
+  {
+   "default": "Contact Lens",
+   "fieldname": "prescription_type",
+   "fieldtype": "Select",
+   "label": "Prescription Type",
+   "options": "Contact Lens\nSpectacle",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_66",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nSubmitted\nUnder Review\nApproved\nRejected\nExpired",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prescription_date",
+   "fieldtype": "Date",
+   "label": "Prescription Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expiry Date",
+   "search_index": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "section_break_67",
+   "fieldtype": "Section Break",
+   "label": "Prescriber"
+  },
+  {
+   "fieldname": "prescriber_name",
+   "fieldtype": "Data",
+   "label": "Prescriber Name"
+  },
+  {
+   "fieldname": "prescriber_registration_no",
+   "fieldtype": "Data",
+   "label": "Prescriber Registration No"
+  },
+  {
+   "fieldname": "column_break_68",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "clinic_name",
+   "fieldtype": "Data",
+   "label": "Clinic Name"
+  },
+  {
+   "fieldname": "section_break_69",
+   "fieldtype": "Section Break",
+   "label": "Right Eye (OD)"
+  },
+  {
+   "fieldname": "od_sph",
+   "fieldtype": "Float",
+   "label": "SPH",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "od_cyl",
+   "fieldtype": "Float",
+   "label": "CYL",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "od_axis",
+   "fieldtype": "Int",
+   "label": "Axis",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_70",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "od_add",
+   "fieldtype": "Float",
+   "label": "ADD",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "od_bc",
+   "fieldtype": "Float",
+   "label": "BC",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "od_dia",
+   "fieldtype": "Float",
+   "label": "DIA",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "od_brand",
+   "fieldtype": "Data",
+   "label": "Brand (if stated)",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "section_break_71",
+   "fieldtype": "Section Break",
+   "label": "Left Eye (OS)"
+  },
+  {
+   "fieldname": "os_sph",
+   "fieldtype": "Float",
+   "label": "SPH",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "os_cyl",
+   "fieldtype": "Float",
+   "label": "CYL",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "os_axis",
+   "fieldtype": "Int",
+   "label": "Axis",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_72",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "os_add",
+   "fieldtype": "Float",
+   "label": "ADD",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "os_bc",
+   "fieldtype": "Float",
+   "label": "BC",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "os_dia",
+   "fieldtype": "Float",
+   "label": "DIA",
+   "permlevel": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "os_brand",
+   "fieldtype": "Data",
+   "label": "Brand (if stated)",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "section_break_73",
+   "fieldtype": "Section Break",
+   "label": "Document"
+  },
+  {
+   "fieldname": "prescription_file",
+   "fieldtype": "Attach",
+   "label": "Prescription File",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "section_break_74",
+   "fieldtype": "Section Break",
+   "label": "Verification"
+  },
+  {
+   "fieldname": "verified_by",
+   "fieldtype": "Link",
+   "label": "Verified By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "verified_on",
+   "fieldtype": "Datetime",
+   "label": "Verified On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_75",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Rejection Reason",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Prescriptions",
+ "name": "Prescription",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Lens Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Optometrist",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Lens Admin",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Optometrist",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "patient_name",
+ "track_changes": 1
+}
