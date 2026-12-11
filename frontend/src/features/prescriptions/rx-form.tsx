@@ -6,10 +6,11 @@ import { useRef, useState } from "react";
 import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { ApiError, api } from "@/services/frappe-client";
 import { endpoints } from "@/services/endpoints";
 import type { Prescription } from "@/types/commerce";
@@ -218,16 +219,17 @@ export function RxForm({ rx, order, onSaved, onCancel }: Props) {
 
       <section className="grid gap-2">
         <h2 className="font-medium">Prescription file</h2>
-        <p className="text-sm text-muted-foreground">
+        <p id="rx-file-help" className="text-sm text-muted-foreground">
           A clear photo or PDF of the prescription from your eye doctor (PDF, JPG or PNG, up to 5 MB). Only our optometrists can see it.
         </p>
         <input
           ref={fileInput}
           type="file"
           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-          className="sr-only"
+          className="peer sr-only"
           id="rx-file"
           onChange={(e) => pickFile(e.target.files?.[0])}
+          aria-describedby="rx-file-help"
         />
         {file ? (
           <div className="flex items-center gap-2 rounded-lg border p-3 text-sm">
@@ -239,9 +241,16 @@ export function RxForm({ rx, order, onSaved, onCancel }: Props) {
             </Button>
           </div>
         ) : (
-          <Button type="button" variant="outline" className="h-auto justify-start py-4" onClick={() => fileInput.current?.click()}>
+          // a native label opens the picker itself: no script needed, works on iOS/Safari and before hydration
+          <label
+            htmlFor="rx-file"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "h-auto cursor-pointer justify-start py-4 peer-focus-visible:border-ring peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50",
+            )}
+          >
             <FileUp /> {rx?.has_file ? "Replace the uploaded file" : "Choose a file"}
-          </Button>
+          </label>
         )}
         <FieldError message={fileError ?? undefined} />
       </section>

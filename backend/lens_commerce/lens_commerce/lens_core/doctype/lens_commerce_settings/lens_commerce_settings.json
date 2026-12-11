@@ -58,8 +58,8 @@
    "fieldname": "seller_gstin",
    "fieldtype": "Data",
    "label": "Seller GSTIN",
-   "reqd": 1,
-   "length": 15
+   "length": 15,
+   "description": "Leave blank until the business is GST-registered. When set it must be a valid GSTIN for the seller state."
   },
   {
    "fieldname": "seller_state",
@@ -81,7 +81,8 @@
   {
    "fieldname": "seller_medical_device_license_no",
    "fieldtype": "Data",
-   "label": "Medical Device Sale Licence No"
+   "label": "Medical Device Sale Licence No",
+   "description": "Optional. Shown in the storefront footer when set."
   },
   {
    "fieldname": "grievance_section",
@@ -248,7 +249,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-08 21:00:00.000000",
+ "modified": "2026-12-11 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Lens Core",
  "name": "Lens Commerce Settings",

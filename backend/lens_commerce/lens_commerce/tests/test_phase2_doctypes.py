@@ -363,3 +363,19 @@ class TestPurchasingFulfilment(IntegrationTestCase):
 					],
 				}
 			).insert()
+
+
+class TestSellerDetailsOptional(IntegrationTestCase):
+	def test_settings_save_without_gstin_or_licence(self):
+		s = frappe.get_single("Lens Commerce Settings")
+		before = (s.seller_gstin, s.seller_medical_device_license_no)
+		s.seller_gstin = None
+		s.seller_medical_device_license_no = None
+		s.save()
+		self.assertFalse(frappe.db.get_single_value("Lens Commerce Settings", "seller_gstin"))
+		s.seller_gstin = "33AAACL1234D1ZB"  # bad checksum: still validated when given
+		with self.assertRaises(frappe.ValidationError):
+			s.save()
+		s.reload()
+		s.seller_gstin, s.seller_medical_device_license_no = before
+		s.save()
