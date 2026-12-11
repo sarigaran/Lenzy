@@ -188,13 +188,21 @@ Phase 9 implementation notes (`services/inventory.py`, `services/allocation.py`)
 - `supplier.update_shipment`: supplier tracking updates on its own drop-ship shipments.
 - Customer emails: one per order per request (placed, prescription needed, prescription verified, confirmed, dispatched with tracking, delivered, cancelled), queued before commit. SMS waits for an SMS gateway.
 - Desk document Cancel on Sales Order is blocked; use Change Status -> Cancelled.
+
+**As built (Phase 11, shipments & returns):**
+- `returns.create` (customer, 10/hour): items `[{item, qty, condition?}]`, reason, optional description; only for delivered orders inside `return_window_days` (Settings, default 7) and never more than bought minus already returned or requested. The order moves to Return Requested. `orders.get` adds `can_return`, `return_window_until`, `returnable` and `returns` (status, pickup tracking, refund; no inspection notes).
+- Staff (`admin.*`): `approve_return`, `reject_return` (reason shown to the customer; order back to Delivered without re-delivering), `schedule_return_pickup` (Customer to Warehouse shipment), `receive_return` and `inspect_return` (Order or Inventory Manager), `create_refund` (Order Manager / Finance), `process_refund` and `fail_refund` (Finance; bank transfers need a UTR, gateway refunds an id).
+- Quarantine: received units move Sold -> Returned on the batch they were sold from (`returned_qty` is the quarantine bucket; never allocated). Inspection: accepted sealed in-date units -> Available, other accepted units -> Damaged, units not accepted stay Returned. Supplier-shipped units are booked under the supplier's lot in the quarantine warehouse and stay there.
+- Refunds: never above the payment's refundable balance (Refund Record) nor the accepted items' value (the COD fee is not refunded). Processing updates the payment (Partially Refunded / Refunded), the order's payment status, closes the return and moves the order Returned -> Refunded. A cancelled order with a captured payment gets a pending refund automatically.
+- Tracking: late courier scans (older than the newest event) are added to the timeline in time order without moving the shipment status back. The storefront order page shows each parcel's tracking history.
 | POST | `admin.adjust_stock` | Inventory Manager | reason required |
 | POST | `admin.route_order` | Order Manager | own stock first, then suppliers; safe to repeat |
 | POST | `admin.pack_fulfilment` / `admin.ship_fulfilment` | Order / Inventory Manager | ship needs idempotency_key |
 | POST | `admin.update_shipment` | Order / Inventory Manager | courier status + tracking event |
 | POST | `admin.set_order_status` | Order Manager (force: Lens Admin + reason) | map + guards unless forced |
 | GET | `admin.order_transitions` / POST `admin.recompute_order_status` | Order Manager | |
-| POST | `admin.process_refund` | Finance | |
+| POST | `admin.process_refund` / `admin.fail_refund` | Finance | UTR or gateway id required |
+| POST | `admin.approve_return` / `reject_return` / `schedule_return_pickup` / `receive_return` / `inspect_return` / `create_refund` | Order Manager (receive/inspect: Inventory Manager too) | |
 
 ## 5.3 Implementation pattern
 

@@ -22,6 +22,14 @@
 {% endfor %}
 {% elif event == "delivered" %}
 <p>Order <b>{{ order.name }}</b> has been delivered. We hope your new lenses feel great.</p>
+{% elif event == "return_requested" %}
+<p>We have your return request for order <b>{{ order.name }}</b>. We will confirm the pickup shortly.</p>
+{% elif event == "return_rejected" %}
+<p>We could not accept the return on order <b>{{ order.name }}</b>. The reason is on your order page.</p>
+{% elif event == "returned" %}
+<p>We have received and checked the items you returned from order <b>{{ order.name }}</b>. Your refund is being prepared.</p>
+{% elif event == "refunded" %}
+<p>Your refund for order <b>{{ order.name }}</b> has been sent. Bank transfers can take up to 5 working days to show in your account.</p>
 {% elif event == "cancelled" %}
 <p>Order <b>{{ order.name }}</b> has been cancelled.{% if order.cancellation_reason %} Reason: {{ order.cancellation_reason }}{% endif %}</p>
 {% endif %}

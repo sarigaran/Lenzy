@@ -8,6 +8,7 @@ from lens_commerce.services import (
 	fulfilment,
 	inventory,
 	purchasing,
+	returns,
 	rx_verification,
 	variant_generator,
 )
@@ -207,6 +208,73 @@ def update_shipment(
 	return api_response(
 		fulfilment.update_shipment(shipment, status, location, remarks, event_time or None, source="Manual")
 	)
+
+
+# ---- Returns & refunds (Order Manager; receiving/inspection also Inventory Manager; payouts Finance)
+
+RETURN_ROLES = ("Order Manager", "Lens Admin", "System Manager")
+RETURN_WAREHOUSE_ROLES = (*RETURN_ROLES, "Inventory Manager")
+REFUND_ROLES = ("Finance", "Lens Admin", "System Manager")
+
+
+def _return(name: str, roles: tuple[str, ...]):
+	frappe.only_for(roles)
+	frappe.has_permission("Return Request", "read", name, throw=True)
+
+
+@frappe.whitelist(methods=["POST"])
+def approve_return(return_request: str):
+	_return(return_request, RETURN_ROLES)
+	return api_response(returns.approve(return_request))
+
+
+@frappe.whitelist(methods=["POST"])
+def reject_return(return_request: str, reason: str):
+	_return(return_request, RETURN_ROLES)
+	return api_response(returns.reject(return_request, reason))
+
+
+@frappe.whitelist(methods=["POST"])
+def schedule_return_pickup(
+	return_request: str, carrier: str, tracking_number: str, tracking_url: str | None = None
+):
+	_return(return_request, RETURN_ROLES)
+	return api_response(returns.schedule_pickup(return_request, carrier, tracking_number, tracking_url))
+
+
+@frappe.whitelist(methods=["POST"])
+def receive_return(return_request: str, lines: list | str):
+	_return(return_request, RETURN_WAREHOUSE_ROLES)
+	return api_response(returns.receive(return_request, _parse(lines) or []))
+
+
+@frappe.whitelist(methods=["POST"])
+def inspect_return(return_request: str, lines: list | str, notes: str | None = None):
+	_return(return_request, RETURN_WAREHOUSE_ROLES)
+	return api_response(returns.inspect(return_request, _parse(lines) or [], notes))
+
+
+@frappe.whitelist(methods=["POST"])
+def create_refund(
+	return_request: str,
+	amount: float | None = None,
+	refund_method: str | None = None,
+	reason: str | None = None,
+):
+	_return(return_request, (*RETURN_ROLES, "Finance"))
+	return api_response(returns.create_refund(return_request, amount, refund_method or None, reason))
+
+
+@frappe.whitelist(methods=["POST"])
+def process_refund(refund: str, utr_reference: str | None = None, gateway_refund_id: str | None = None):
+	frappe.only_for(REFUND_ROLES)
+	return api_response(returns.process_refund(refund, utr_reference, gateway_refund_id))
+
+
+@frappe.whitelist(methods=["POST"])
+def fail_refund(refund: str, reason: str):
+	frappe.only_for(REFUND_ROLES)
+	return api_response(returns.fail_refund(refund, reason))
 
 
 # ---- Inventory (Inventory Manager)

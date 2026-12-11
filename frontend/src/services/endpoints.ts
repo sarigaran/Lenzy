@@ -62,6 +62,9 @@ export const endpoints = {
     attachPrescription: v1("orders", "attach_prescription"),
     cancel: v1("orders", "cancel"),
   },
+  returns: {
+    create: v1("returns", "create"),
+  },
   prescriptions: {
     list: v1("prescriptions", "list"),
     get: v1("prescriptions", "get"),

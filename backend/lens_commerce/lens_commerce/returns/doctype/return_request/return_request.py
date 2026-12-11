@@ -37,9 +37,12 @@ class ReturnRequest(Document):
 				frappe.throw(_("Row {0}: item is not part of order {1}").format(row.idx, self.sales_order))
 			row.product_variant = item.product_variant
 			returnable = cint(item.qty) - cint(item.returned_qty) - pending.get(row.sales_order_item, 0)
-			if not 1 <= cint(row.qty) <= returnable:
+			# quantities are fixed once requested; later steps only record what arrived and was accepted
+			if self.is_new() and not 1 <= cint(row.qty) <= returnable:
 				frappe.throw(_("Row {0}: you can return at most {1}").format(row.idx, max(returnable, 0)))
-			if cint(row.accepted_qty) > cint(row.qty):
+			if cint(row.received_qty) > cint(row.qty) or cint(row.accepted_qty) > cint(
+				row.received_qty or row.qty
+			):
 				frappe.throw(_("Row {0}: accepted quantity exceeds requested quantity").format(row.idx))
 
 	def pending_return_qty(self) -> dict[str, int]:

@@ -108,6 +108,7 @@ _BUCKET_FIELD = {
 	"Sold": "sold_qty",
 	"Expired": "expired_qty",
 	"Damaged": "damaged_qty",
+	"Returned": "returned_qty",  # customer returns held in quarantine until inspected
 }
 _INVENTORY_FIELDS = ("available_qty", "reserved_qty", "sold_qty")
 

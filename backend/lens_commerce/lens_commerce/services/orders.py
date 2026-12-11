@@ -6,7 +6,7 @@ from frappe.utils import cint
 
 from lens_commerce.exceptions import InvalidTransitionError
 from lens_commerce.services import cart as cart_service
-from lens_commerce.services import fulfilment
+from lens_commerce.services import fulfilment, returns
 from lens_commerce.services import order_state_machine as osm
 
 # customers may cancel until the warehouse has packed or anything has shipped (staff can go further)
@@ -51,6 +51,7 @@ def serialize_order(order: str, customer: str) -> dict:
 				"tax_amount": r.tax_amount,
 				"amount": r.amount,
 				"status": r.item_status,
+				"returned_qty": cint(r.returned_qty),
 			}
 		)
 	history = [
@@ -90,6 +91,10 @@ def serialize_order(order: str, customer: str) -> dict:
 		},
 		"history": history,
 		"shipments": fulfilment.customer_shipments(so.name) if so.docstatus == 1 else [],
+		"can_return": returns.can_return(so),
+		"return_window_until": returns.window_until(so),
+		"returnable": returns.returnable_qty(so.name) if so.status in returns.RETURNABLE_ORDER else {},
+		"returns": returns.customer_view(so.name),
 	}
 
 

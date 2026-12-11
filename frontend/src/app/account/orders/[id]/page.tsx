@@ -7,7 +7,9 @@ import { ProductImage } from "@/components/common/product-image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { CancelOrderButton } from "@/features/orders/cancel-order-button";
+import { OrderReturns } from "@/features/orders/order-returns";
 import { OrderShipments } from "@/features/orders/order-shipments";
+import { ReturnItemsButton } from "@/features/orders/return-items-button";
 import { OrderStatusBadge, orderStatusLabel } from "@/features/orders/status-badge";
 import { OrderRxPanel } from "@/features/prescriptions/order-rx-panel";
 import { describeParams, formatDate, formatINR } from "@/lib/format";
@@ -57,6 +59,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ac
         </div>
         <div className="flex items-center gap-3">
           {order.can_cancel && <CancelOrderButton orderId={order.id} />}
+          {order.can_return && <ReturnItemsButton order={order} />}
           <OrderStatusBadge status={order.status} />
         </div>
       </div>
@@ -64,6 +67,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ac
       <OrderRxPanel order={order} />
 
       <OrderShipments order={order} />
+
+      <OrderReturns order={order} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card>

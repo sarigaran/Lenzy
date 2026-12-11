@@ -10,6 +10,7 @@
   "product_variant",
   "qty",
   "condition",
+  "received_qty",
   "accepted_qty"
  ],
  "fields": [
@@ -42,16 +43,25 @@
    "options": "Sealed\nOpened\nDamaged"
   },
   {
+   "fieldname": "received_qty",
+   "fieldtype": "Int",
+   "label": "Received Qty",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
    "fieldname": "accepted_qty",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Accepted Qty"
+   "label": "Accepted Qty",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-08 21:00:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Returns",
  "name": "Return Request Item",

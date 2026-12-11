@@ -19,7 +19,8 @@
   "description",
   "inspection_notes",
   "column_break_122",
-  "rejection_reason"
+  "rejection_reason",
+  "refund_amount"
  ],
  "fields": [
   {
@@ -110,11 +111,18 @@
    "fieldname": "rejection_reason",
    "fieldtype": "Small Text",
    "label": "Rejection Reason"
+  },
+  {
+   "fieldname": "refund_amount",
+   "fieldtype": "Currency",
+   "label": "Refund Amount",
+   "options": "INR",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-08 21:00:00.000000",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Returns",
  "name": "Return Request",

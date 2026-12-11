@@ -8,8 +8,9 @@
 - rebuild_inventory / check_ledger: recompute the Inventory cache and verify batch buckets against
   the Stock Movement ledger
 
-Invariant per batch: received_qty == available + reserved + sold + expired + damaged + returned,
-and each bucket equals the ledger sum of moves into it minus moves out of it.
+Invariant per batch: received_qty == available + reserved + sold + expired + damaged + returned
+(returned = customer returns in quarantine), each bucket equals the ledger sum of moves into it minus
+moves out of it, and the net inflow from External equals received_qty.
 """
 
 import frappe
@@ -25,6 +26,7 @@ BUCKETS = {
 	"Sold": "sold_qty",
 	"Expired": "expired_qty",
 	"Damaged": "damaged_qty",
+	"Returned": "returned_qty",
 }
 RECEIVABLE = ("Confirmed", "Partially Confirmed", "Dispatched", "Partially Received")
 ADJUSTMENTS = ("Count Gain", "Count Loss", "Damage")
@@ -358,7 +360,7 @@ def check_ledger(stock_batch: str | None = None) -> list[dict]:
 	for b in frappe.get_all(
 		"Stock Batch",
 		filters={"name": stock_batch} if stock_batch else {},
-		fields=["name", "received_qty", "returned_qty", *BUCKETS.values()],
+		fields=["name", "received_qty", *BUCKETS.values()],
 	):
 		d = ledger.get(b.name, {})
 		issues = [
@@ -366,10 +368,10 @@ def check_ledger(stock_batch: str | None = None) -> list[dict]:
 			for bucket, field in BUCKETS.items()
 			if cint(b.get(field)) != d.get(bucket, 0)
 		]
-		total = sum(cint(b.get(f)) for f in BUCKETS.values()) + cint(b.returned_qty)
+		total = sum(cint(b.get(f)) for f in BUCKETS.values())
 		if total != cint(b.received_qty):
 			issues.append(f"received {cint(b.received_qty)} vs buckets {total}")
-		if -d.get("External", 0) != cint(b.received_qty) - cint(b.returned_qty):
+		if -d.get("External", 0) != cint(b.received_qty):
 			issues.append(f"net external inflow {-d.get('External', 0)} vs received {cint(b.received_qty)}")
 		if issues:
 			problems.append({"batch": b.name, "issues": issues})

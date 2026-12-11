@@ -142,6 +142,7 @@ export type OrderItem = {
   tax_amount: number;
   amount: number;
   status: string;
+  returned_qty: number;
 };
 
 export type OrderRx = {
@@ -217,6 +218,25 @@ export type OrderDetail = {
   };
   history: { status: OrderStatus; at: string }[];
   shipments: OrderShipment[];
+  can_return: boolean;
+  return_window_until: string | null;
+  returnable: Record<string, number>;
+  returns: OrderReturn[];
+};
+
+export type ReturnStatus = "Requested" | "Approved" | "Rejected" | "Pickup Scheduled" | "Received" | "Inspected" | "Refund Initiated" | "Closed";
+
+export type OrderReturn = {
+  id: string;
+  status: ReturnStatus;
+  requested_on: string;
+  reason: string;
+  resolution: "Refund" | "Replacement";
+  rejection_reason: string | null;
+  refund_amount: number | null;
+  refunds: { amount: number; status: "Pending" | "Processed" | "Failed"; processed_on: string | null; method: string }[];
+  pickup: { carrier: string; tracking_number: string; tracking_url: string | null; status: string } | null;
+  items: { id: string; qty: number; received_qty: number; accepted_qty: number }[];
 };
 
 export type ShipmentStatus = "Dispatched" | "In Transit" | "Out for Delivery" | "Delivered" | "Delivery Failed" | "RTO" | "Lost";

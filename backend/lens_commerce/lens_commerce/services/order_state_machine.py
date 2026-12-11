@@ -137,8 +137,8 @@ def _guard(order: str, current: str, to_status: str):
 def _side_effects(order: str, current: str, to_status: str, reason: str | None):
 	if to_status == "Processing":
 		frappe.db.after_commit.add(lambda: _enqueue_routing(order))
-	elif to_status == "Delivered":
-		_deliver(order)
+	elif to_status == "Delivered" and current != "Return Requested":
+		_deliver(order)  # a rejected return goes back to Delivered without delivering again
 	elif to_status == "Cancelled":
 		allocation.release("Sales Order", order, remarks=reason or "Order cancelled")
 		frappe.db.set_value(
@@ -164,7 +164,9 @@ def _side_effects(order: str, current: str, to_status: str, reason: str | None):
 		from lens_commerce.services import fulfilment
 
 		fulfilment.cancel_for_order(order)
-		# Captured prepaid payments get a Refund Record in Phase 11 (Cancelled -> Refunded).
+		from lens_commerce.services import returns
+
+		returns.refund_cancelled_order(order, reason)  # captured payments get a pending Refund Record
 
 
 def _enqueue_routing(order: str):

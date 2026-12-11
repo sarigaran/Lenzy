@@ -3,6 +3,11 @@ import { ExternalLink, Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
+
+function formatDateTime(iso: string): string {
+  const d = new Date(iso.replace(" ", "T"));
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
 import type { OrderDetail, ShipmentStatus } from "@/types/commerce";
 
 const TONE: Partial<Record<ShipmentStatus, "default" | "secondary" | "destructive" | "outline">> = {
@@ -64,6 +69,21 @@ export function OrderShipments({ order }: { order: Pick<OrderDetail, "shipments"
                 <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
                   Track with {s.carrier} <ExternalLink className="size-3.5" aria-hidden />
                 </a>
+              )}
+              {s.events.length > 0 && (
+                <details className="group">
+                  <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">Tracking history ({s.events.length})</summary>
+                  <ol className="mt-2 space-y-1.5 border-l pl-4">
+                    {[...s.events].reverse().map((e, k) => (
+                      <li key={`${e.at}-${k}`} className="relative text-xs">
+                        <span className="absolute -left-[1.3rem] top-1 size-2 rounded-full bg-border group-open:bg-primary/60" aria-hidden />
+                        <span className="font-medium">{e.status}</span>
+                        {e.location && <span className="text-muted-foreground"> · {e.location}</span>}
+                        <span className="block text-muted-foreground">{formatDateTime(e.at)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
               )}
             </section>
           );

@@ -15,6 +15,9 @@ EVENTS = {
 	"Dispatched": "dispatched",
 	"Delivered": "delivered",
 	"Cancelled": "cancelled",
+	"Return Requested": "return_requested",
+	"Returned": "returned",
+	"Refunded": "refunded",
 }
 SUBJECTS = {
 	"placed": "Your order {0} is placed",
@@ -24,6 +27,10 @@ SUBJECTS = {
 	"dispatched": "Order {0} is on its way",
 	"delivered": "Order {0} is delivered",
 	"cancelled": "Order {0} is cancelled",
+	"return_requested": "Order {0}: we received your return request",
+	"return_rejected": "Order {0}: update on your return",
+	"returned": "Order {0}: your return is checked",
+	"refunded": "Order {0}: your refund is on its way",
 }
 
 
@@ -54,6 +61,8 @@ def event_for(changes: list[tuple[str, str]]) -> str | None:
 		return "placed"
 	if final == "Processing" and first_from.startswith("Prescription"):
 		return "rx_approved"
+	if final == "Delivered" and any(frm == "Return Requested" for frm, _to in changes):
+		return "return_rejected"
 	return EVENTS.get(final)
 
 

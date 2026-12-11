@@ -301,19 +301,24 @@ def update_shipment(
 	doc = frappe.get_doc("Shipment", shipment, for_update=True)
 	if status not in SHIPMENT_FLOW + SHIPMENT_PROBLEMS or (allowed and status not in allowed):
 		frappe.throw(_("Unknown shipment status {0}").format(status))
-	if doc.status in SHIPMENT_TERMINAL:
-		frappe.throw(_("Shipment {0} is already {1}").format(doc.name, _(doc.status)), InvalidTransitionError)
 	if doc.leg not in CUSTOMER_LEGS and status == "Delivered":
-		frappe.throw(_("Receive the purchase order to complete an inbound shipment"), InvalidTransitionError)
-	cur = SHIPMENT_FLOW.index(doc.status) if doc.status in SHIPMENT_FLOW else 2
-	if status in SHIPMENT_FLOW and SHIPMENT_FLOW.index(status) < cur:
 		frappe.throw(
-			_("Shipment cannot go back from {0} to {1}").format(_(doc.status), _(status)),
+			_("Inbound shipments complete when the goods are received at the warehouse"),
 			InvalidTransitionError,
 		)
 	at = get_datetime(event_time) if event_time else now_datetime()
 	if at > now_datetime():
 		frappe.throw(_("Tracking events cannot be in the future"))
+	latest = max((get_datetime(e.event_time) for e in doc.tracking_events), default=None)
+	late = latest is not None and at < latest  # an older scan arriving late: timeline only
+	if doc.status in SHIPMENT_TERMINAL and not late:
+		frappe.throw(_("Shipment {0} is already {1}").format(doc.name, _(doc.status)), InvalidTransitionError)
+	cur = SHIPMENT_FLOW.index(doc.status) if doc.status in SHIPMENT_FLOW else 2
+	if not late and status in SHIPMENT_FLOW and SHIPMENT_FLOW.index(status) < cur:
+		frappe.throw(
+			_("Shipment cannot go back from {0} to {1}").format(_(doc.status), _(status)),
+			InvalidTransitionError,
+		)
 	doc.append(
 		"tracking_events",
 		{
@@ -325,14 +330,15 @@ def update_shipment(
 		},
 	)
 	before = doc.status
-	doc.status = status
-	if status != "Created" and not doc.dispatched_on:
-		doc.dispatched_on = at
-	if status == "Delivered":
-		doc.delivered_on = at
-	doc.save(ignore_permissions=True)
+	if not late:
+		doc.status = status
+		if status != "Created" and not doc.dispatched_on:
+			doc.dispatched_on = at
+		if status == "Delivered":
+			doc.delivered_on = at
+	doc.save(ignore_permissions=True)  # the controller keeps events in time order
 	audit.log(
-		"Status Change", "Shipment", doc.name, changes=[{"field": "status", "from": before, "to": status}]
+		"Status Change", "Shipment", doc.name, changes=[{"field": "status", "from": before, "to": doc.status}]
 	)
 	order_status = None
 	if doc.leg in CUSTOMER_LEGS:
@@ -340,7 +346,7 @@ def update_shipment(
 		order_status = recompute_order_status(
 			doc.sales_order, source="Webhook" if source == "Courier Webhook" else "System"
 		)
-	return {"shipment": doc.name, "status": status, "order_status": order_status}
+	return {"shipment": doc.name, "status": doc.status, "order_status": order_status, "late_event": late}
 
 
 def _customer_shipments(fulfilment: str) -> list[str]:
