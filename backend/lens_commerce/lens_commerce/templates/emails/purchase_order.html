@@ -1,0 +1,23 @@
+{# Supplier PO email. Data minimisation: no customer email, prescription or order value. #}
+<p>Dear supplier,</p>
+{% if event == "cancelled" %}
+<p>Purchase order <b>{{ po.id }}</b> from {{ seller }} has been <b>cancelled</b>. Please do not dispatch it.
+{% if reason %}<br>Reason: {{ reason }}{% endif %}</p>
+{% else %}
+<p>{{ seller }} has sent you purchase order <b>{{ po.id }}</b> ({{ po.po_type }}) dated {{ frappe.utils.formatdate(po.order_date) }}.
+Please confirm or reject it in the supplier workspace.</p>
+<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse">
+	<tr><th align="left">Product</th><th align="left">SKU</th><th align="left">Your SKU</th><th align="right">Qty</th><th align="right">Unit cost</th></tr>
+	{% for i in po["items"] %}
+	<tr>
+		<td>{{ i.product }}</td>
+		<td>{{ i.sku }}</td>
+		<td>{{ i.supplier_sku or "" }}</td>
+		<td align="right">{{ i.qty }}</td>
+		<td align="right">{{ frappe.utils.fmt_money(i.unit_cost, currency="INR") }}</td>
+	</tr>
+	{% endfor %}
+</table>
+<p><b>Ship to</b> ({{ po.ship_to.type }}):<br>{{ (po.ship_to.address or po.ship_to.warehouse or "")|e|replace("\n", "<br>") }}</p>
+<p>Dispatched lenses must carry batch number, manufacturing and expiry dates.</p>
+{% endif %}

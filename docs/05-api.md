@@ -151,13 +151,23 @@ Phase 6 implementation notes:
 | POST | `supplier.add_dispatch` | carrier, tracking_number, lines with batch_no/mfg/expiry (expiry validated vs min shelf life); idempotency_key |
 | POST | `supplier.update_availability` | bulk rows: variant/supplier_sku, available_qty, status, cost |
 
+Phase 8 implementation notes (`services/purchasing.py`):
+- Scope: Supplier Users act only for suppliers whose `portal_users` lists them (else 404); Purchase Manager / Lens Admin / System Manager may act for any supplier. Customers and other staff get 403. The storefront BFF blocks the `supplier` module.
+- Supplier choice (`candidates`): active supplier with a valid licence, listing active and In Stock (or Limited with enough `available_qty`); variant listing before whole-product listing, then priority (1 first, blank last), cost, lead time. Direct Supplier Ship (Drop Ship PO) only if settings allow it and both supplier and listing support it; otherwise Via Warehouse (Back-to-Back PO to the first business warehouse).
+- `confirm_purchase_order(po, lines=[{item, confirmed_qty}]?, supplier_reference, expected_dispatch_date)`: no lines = confirm all. Unconfirmed qty is re-routed to the next supplier (the confirming supplier is excluded for those lines).
+- `reject_purchase_order(po, reason)`: Sent POs only; fulfilment cancelled, lines re-routed; with no supplier left, a Comment is added on the Sales Order.
+- `add_dispatch(po, carrier, tracking_number, lines=[{item, qty, batch_no, manufacturing_date, expiry_date}], idempotency_key)`: expiry must be ≥ today + `min_shelf_life_days`; creates a Shipment (Supplier to Customer / Supplier to Warehouse); the same key returns the same shipment.
+- `update_availability(rows, supplier?)`: rows match by `id`, `product_variant` or `supplier_sku`; per-row errors are returned. In Desk, supplier users may change only availability, qty, cost, lead time, MOQ and SKU, and cannot edit submitted POs except through these actions.
+- Order cancel cancels open POs/fulfilments and emails the suppliers. Hourly job emails Purchase Managers about POs still Sent 24 h after creation.
+
 ### admin (Desk buttons; role-checked)
 | Method | Endpoint | Roles | Purpose |
 |---|---|---|---|
 | POST | `admin.transition_order` | Order Manager | `order, to_status, reason` |
 | POST | `admin.route_order` | Order Manager | auto-split into fulfilments (preview + commit) |
 | POST | `admin.override_fulfilment` | Order Manager | change supplier/method before PO |
-| POST | `admin.create_purchase_orders` | Order Manager, Purchase Manager | from fulfilments |
+| POST | `admin.create_purchase_orders` | Order Manager, Purchase Manager | POs for lines own stock does not cover (Sales Order button "Create Purchase Orders") |
+| GET | `admin.supplier_options` | Order Manager, Purchase Manager | uncovered lines with ranked suppliers |
 | POST | `admin.receive_purchase_order` | Inventory Manager | lines + batch/expiry → Stock Batch + Receipt movements |
 | POST | `admin.adjust_stock` | Inventory Manager | reason required |
 | POST | `admin.create_shipment` / `admin.update_shipment_status` | Order Manager | |

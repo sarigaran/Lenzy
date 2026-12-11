@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 
 from lens_commerce.api.utils import api_response
-from lens_commerce.services import rx_verification, variant_generator
+from lens_commerce.services import purchasing, rx_verification, variant_generator
 
 
 @frappe.whitelist(methods=["POST"])
@@ -78,3 +78,32 @@ def rx_match_report(verification: str):
 			"matches": v.sales_order is not None and not rx_verification.has_errors(issues),
 		}
 	)
+
+
+# ---- Purchasing (Order Manager / Purchase Manager)
+
+PURCHASING_ROLES = ("Order Manager", "Purchase Manager", "Lens Admin", "System Manager")
+
+
+@frappe.whitelist(methods=["POST"])
+def create_purchase_orders(order: str):
+	"""Raise supplier POs for order lines that own stock does not cover."""
+	frappe.only_for(PURCHASING_ROLES)
+	frappe.has_permission("Sales Order", "read", order, throw=True)
+	return api_response(purchasing.create_supplier_orders(order, reason="manual"))
+
+
+@frappe.whitelist(methods=["GET"])
+def supplier_options(order: str):
+	"""Per uncovered line: suppliers that could take it, best first."""
+	frappe.only_for(PURCHASING_ROLES)
+	frappe.has_permission("Sales Order", "read", order, throw=True)
+	refused = purchasing.refused_by(order)
+	out = []
+	for line in purchasing.shortfall(order):
+		suppliers = purchasing.candidates(line["variant"], line["qty"], refused.get(line["item"], set()))
+		for c in suppliers:
+			c["supplier_name"] = frappe.get_cached_value("Supplier", c.supplier, "supplier_name")
+		sku = frappe.db.get_value("Product Variant", line["variant"], "sku")
+		out.append({**line, "sku": sku, "suppliers": suppliers})
+	return api_response(out)

@@ -66,6 +66,16 @@ class PurchaseOrder(Document):
 			total += row.amount
 		self.total_cost = flt(total, 2)
 
+	def before_update_after_submit(self):
+		"""Suppliers change submitted POs only through the confirm / reject / dispatch actions."""
+		from lens_commerce.permissions import is_supplier_only_user
+
+		if is_supplier_only_user() and not self.flags.via_purchasing:
+			frappe.throw(
+				_("Use the Confirm, Reject or Add Dispatch actions to update this purchase order"),
+				frappe.PermissionError,
+			)
+
 	def on_submit(self):
 		self.db_set("status", "Sent")
 

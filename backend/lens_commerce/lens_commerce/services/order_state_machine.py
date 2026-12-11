@@ -101,4 +101,7 @@ def _side_effects(order: str, current: str, to_status: str, reason: str | None):
 		from lens_commerce.services import rx_verification
 
 		rx_verification.detach_order(order)
+		from lens_commerce.services import purchasing
+
+		purchasing.cancel_for_order(order, reason)
 		# Captured prepaid payments get a Refund Record in Phase 11 (Cancelled -> Refunded).

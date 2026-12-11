@@ -1,0 +1,73 @@
+{
+ "doctype": "Workspace",
+ "docstatus": 0,
+ "hide_custom": 0,
+ "idx": 0,
+ "indicator_color": "cyan",
+ "is_hidden": 0,
+ "link_type": "DocType",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "public": 1,
+ "type": "Workspace",
+ "standard": 1,
+ "name": "Supplier Portal",
+ "label": "Supplier Portal",
+ "title": "Supplier Portal",
+ "module": "Suppliers",
+ "icon": "truck",
+ "creation": "2026-12-11 09:21:27.329521",
+ "modified": "2026-12-11 09:21:27.329521",
+ "sequence_id": 2.0,
+ "roles": [
+  {
+   "role": "Supplier User"
+  },
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Lens Admin"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Purchase Orders",
+   "link_to": "Purchase Order",
+   "type": "DocType",
+   "stats_filter": "[[\"Purchase Order\",\"status\",\"=\",\"Sent\",false]]"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "My Products",
+   "link_to": "Supplier Product",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Shipments",
+   "link_to": "Shipment",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Supplier Profile",
+   "link_to": "Supplier",
+   "type": "DocType"
+  }
+ ],
+ "links": [],
+ "charts": [],
+ "number_cards": [],
+ "quick_lists": [],
+ "custom_blocks": [],
+ "content": "[{\"id\": \"hdr\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Supplier Portal</b></span>\", \"col\": 12}}, {\"id\": \"para\", \"type\": \"paragraph\", \"data\": {\"text\": \"Confirm or reject new purchase orders, add dispatch details with batch and expiry, and keep availability and cost of your products up to date.\", \"col\": 12}}, {\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Orders\", \"col\": 3}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"My Products\", \"col\": 3}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Shipments\", \"col\": 3}}, {\"id\": \"sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Supplier Profile\", \"col\": 3}}]"
+}

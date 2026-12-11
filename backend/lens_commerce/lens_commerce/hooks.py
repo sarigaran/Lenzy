@@ -103,4 +103,5 @@ for _doctype in ("Product", "Product Variant", "Brand", "Product Category", "Rev
 # Stock expiry and reservation jobs are added in Phase 9.
 scheduler_events = {
 	"daily": ["lens_commerce.services.rx_verification.expire_prescriptions"],
+	"hourly": ["lens_commerce.services.purchasing.send_sla_alerts"],
 }

@@ -8,7 +8,7 @@ import { clearSessionCookies, errorResponse, forwardHeaders, frappeErrorResponse
  * Staff (admin.*), webhooks and auth (handled by /api/auth) are never reachable from here.
  */
 const ALLOWED_METHOD = /^lens_commerce\.api\.v1\.([a-z_]+)\.([a-z_]+)$/;
-const BLOCKED_MODULES = new Set(["admin", "webhooks", "system"]);
+const BLOCKED_MODULES = new Set(["admin", "webhooks", "system", "supplier"]);
 const AUTH_ROUTE_ONLY = new Set(["login", "logout", "register"]);
 const MAX_BODY_BYTES = 64 * 1024;
 // multipart uploads (prescription file ≤ 5 MB + form fields); Frappe re-validates type and size
