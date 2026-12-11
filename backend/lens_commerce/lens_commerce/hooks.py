@@ -107,4 +107,5 @@ scheduler_events = {
 	],
 	"hourly": ["lens_commerce.services.purchasing.send_sla_alerts"],
 	"weekly": ["lens_commerce.services.inventory.ledger_check_job"],
+	"cron": {"*/10 * * * *": ["lens_commerce.services.fulfilment.route_waiting_orders"]},
 }

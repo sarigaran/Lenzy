@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { ProductImage } from "@/components/common/product-image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { CancelOrderButton } from "@/features/orders/cancel-order-button";
+import { OrderShipments } from "@/features/orders/order-shipments";
 import { OrderStatusBadge, orderStatusLabel } from "@/features/orders/status-badge";
 import { OrderRxPanel } from "@/features/prescriptions/order-rx-panel";
 import { describeParams, formatDate, formatINR } from "@/lib/format";
@@ -53,10 +55,15 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ac
           <h1 className="text-2xl font-semibold tracking-tight">Order {order.id}</h1>
           <p className="text-sm text-muted-foreground">Placed on {formatDate(order.order_date)}</p>
         </div>
-        <OrderStatusBadge status={order.status} />
+        <div className="flex items-center gap-3">
+          {order.can_cancel && <CancelOrderButton orderId={order.id} />}
+          <OrderStatusBadge status={order.status} />
+        </div>
       </div>
 
       <OrderRxPanel order={order} />
+
+      <OrderShipments order={order} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card>
@@ -106,7 +113,9 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ac
             <CardHeader><CardTitle>Status</CardTitle></CardHeader>
             <CardContent>
               <ol className="space-y-2 text-sm">
-                {order.history.map((h) => (
+                {order.history
+                  .filter((h, i, all) => i === 0 || orderStatusLabel(h.status) !== orderStatusLabel(all[i - 1].status))
+                  .map((h) => (
                   <li key={`${h.status}-${h.at}`} className="flex justify-between gap-2">
                     <span>{orderStatusLabel(h.status)}</span>
                     <span className="text-muted-foreground">{formatDate(h.at)}</span>

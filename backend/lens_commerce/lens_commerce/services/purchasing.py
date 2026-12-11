@@ -2,8 +2,8 @@
 
 Phase 8 covers the supplier side of an order: lines that own stock does not cover get a Supplier
 Fulfilment + Purchase Order with the best licensed supplier. A rejection (or the unconfirmed part of
-a partial confirmation) is re-routed to the next supplier that has not refused the line. The full
-order router (own-stock fulfilments, order status aggregation) arrives in Phase 10.
+a partial confirmation) is re-routed to the next supplier that has not refused the line. The order
+router (own stock first) and order status aggregation live in services/fulfilment.py.
 
 All functions here act with ignore_permissions; callers (api.v1.supplier / admin) check access.
 """
@@ -158,7 +158,7 @@ def shortfall(order: str) -> list[dict]:
 # ---------------------------------------------------------------- purchase orders
 
 
-def create_supplier_orders(order: str, reason: str | None = None) -> dict:
+def create_supplier_orders(order: str, reason: str | None = None, recompute: bool = True) -> dict:
 	"""Raise POs for every uncovered line of `order`. Returns {"purchase_orders": [...], "unassigned": [...]}."""
 	so = frappe.db.get_value("Sales Order", order, ["status", "docstatus"], as_dict=True, for_update=True)
 	if not so or so.docstatus != 1:
@@ -190,7 +190,18 @@ def create_supplier_orders(order: str, reason: str | None = None) -> dict:
 			order,
 			remarks=f"Purchase orders {', '.join(created)}" + (f" ({reason})" if reason else ""),
 		)
+	if recompute:
+		_recompute(order)
 	return {"purchase_orders": created, "unassigned": unassigned}
+
+
+def _recompute(order: str | None):
+	if not order:
+		return
+	from lens_commerce.services import fulfilment
+
+	fulfilment.set_method(order)
+	fulfilment.recompute_order_status(order)
 
 
 def _raise_po(order: str, supplier: str, method: str, lines: list[dict]) -> str:
@@ -329,6 +340,7 @@ def confirm(
 	audit.log(
 		"Status Change", "Purchase Order", po, changes=[{"field": "status", "from": "Sent", "to": doc.status}]
 	)
+	_recompute(doc.sales_order)
 	return {"status": doc.status, **rerouted}
 
 
@@ -359,13 +371,14 @@ def reject(po: str, reason: str) -> dict:
 	out = {"status": "Rejected"}
 	if doc.sales_order:
 		out.update(_reroute(doc.sales_order, f"{po} rejected"))
+		_recompute(doc.sales_order)
 	return out
 
 
 def _reroute(order: str, reason: str) -> dict:
 	if frappe.db.get_value("Sales Order", order, "status") not in ACTIVE_ORDER:
 		return {"rerouted_to": [], "unassigned": []}
-	result = create_supplier_orders(order, reason=reason)
+	result = create_supplier_orders(order, reason=reason, recompute=False)
 	return {"rerouted_to": result["purchase_orders"], "unassigned": result["unassigned"]}
 
 
@@ -443,8 +456,9 @@ def add_dispatch(
 			"carrier": carrier[:140],
 			"tracking_number": tracking_number[:140],
 			"tracking_url": (tracking_url or "").strip()[:500] or None,
-			"dispatched_on": today(),
+			"dispatched_on": now_datetime(),
 			"idempotency_key": key,
+			"tracking_events": [{"event_time": now_datetime(), "status": "Dispatched", "source": "Supplier"}],
 		}
 	)
 	try:
@@ -466,6 +480,8 @@ def add_dispatch(
 			):
 				frappe.db.set_value("Sales Order Item", item, "item_status", "Dispatched")
 	audit.log("Create", "Shipment", shipment.name, remarks=f"Supplier dispatch for {po}")
+	if drop_ship:
+		_recompute(doc.sales_order)
 	return {"shipment": shipment.name, "created": True, "status": doc.status}
 
 

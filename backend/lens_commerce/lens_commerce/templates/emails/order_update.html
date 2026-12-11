@@ -1,0 +1,29 @@
+{# Customer order update. No prescription values or internal sourcing details. #}
+<p>Hi {{ customer_name or "there" }},</p>
+{% if event == "placed" %}
+<p>Thank you for your order <b>{{ order.name }}</b> ({{ frappe.utils.fmt_money(order.grand_total, currency="INR") }}{% if order.payment_method == "COD" %}, cash on delivery{% endif %}).</p>
+{% if order.status == "Prescription Pending" %}
+<p>Your lenses need a valid prescription. Please upload it from your order page so we can verify it and start processing.</p>
+{% elif order.status == "Prescription Under Review" %}
+<p>Our optometrist is verifying your prescription. We will start processing as soon as it is approved.</p>
+{% else %}
+<p>We are processing it now and will let you know when it ships.</p>
+{% endif %}
+{% elif event == "rx_attention" %}
+<p>We could not verify the prescription for order <b>{{ order.name }}</b>. Please check the note on your order page and upload a clear, valid prescription.</p>
+{% elif event == "rx_approved" %}
+<p>Your prescription for order <b>{{ order.name }}</b> is verified. We are processing your order now.</p>
+{% elif event == "confirmed" %}
+<p>Every item in order <b>{{ order.name }}</b> is confirmed. We will send tracking details when it ships.</p>
+{% elif event == "dispatched" %}
+<p>Order <b>{{ order.name }}</b> is on its way.</p>
+{% for s in shipments %}
+<p>{{ s.carrier }} &middot; tracking {{ s.tracking_number }}{% if s.tracking_url %} &middot; <a href="{{ s.tracking_url }}">track</a>{% endif %}{% if s.expected_delivery %}<br>Expected by {{ frappe.utils.formatdate(s.expected_delivery) }}{% endif %}</p>
+{% endfor %}
+{% elif event == "delivered" %}
+<p>Order <b>{{ order.name }}</b> has been delivered. We hope your new lenses feel great.</p>
+{% elif event == "cancelled" %}
+<p>Order <b>{{ order.name }}</b> has been cancelled.{% if order.cancellation_reason %} Reason: {{ order.cancellation_reason }}{% endif %}</p>
+{% endif %}
+{% if order_url %}<p><a href="{{ order_url }}">View your order</a></p>{% endif %}
+<p>{{ seller }}</p>

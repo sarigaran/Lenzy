@@ -216,4 +216,20 @@ export type OrderDetail = {
     grand_total: number;
   };
   history: { status: OrderStatus; at: string }[];
+  shipments: OrderShipment[];
+};
+
+export type ShipmentStatus = "Dispatched" | "In Transit" | "Out for Delivery" | "Delivered" | "Delivery Failed" | "RTO" | "Lost";
+
+export type OrderShipment = {
+  id: string;
+  status: ShipmentStatus;
+  carrier: string;
+  tracking_number: string;
+  tracking_url: string | null;
+  dispatched_on: string | null;
+  expected_delivery: string | null;
+  delivered_on: string | null;
+  items: { id: string; qty: number }[];
+  events: { at: string; status: string; location: string | null }[];
 };

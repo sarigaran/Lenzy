@@ -4,15 +4,22 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
+from lens_commerce.exceptions import InvalidTransitionError
 from lens_commerce.services import cart as cart_service
+from lens_commerce.services import fulfilment
+from lens_commerce.services import order_state_machine as osm
 
-CUSTOMER_CANCELLABLE = (
-	"Pending",
-	"Prescription Pending",
-	"Prescription Under Review",
-	"Prescription Approved",
-	"Processing",
-)
+# customers may cancel until the warehouse has packed or anything has shipped (staff can go further)
+CUSTOMER_CANCELLABLE = osm.CANCELLABLE
+PACKED_OR_LATER = ("Packed", "Shipped", "Delivered")
+
+
+def customer_can_cancel(so) -> bool:
+	if so.docstatus != 1 or so.status not in CUSTOMER_CANCELLABLE:
+		return False
+	if frappe.db.exists("Fulfilment", {"sales_order": so.name, "status": ("in", PACKED_OR_LATER)}):
+		return False
+	return not fulfilment.has_customer_shipment(so.name)
 
 
 def _get_own(order: str, customer: str):
@@ -68,7 +75,7 @@ def serialize_order(order: str, customer: str) -> dict:
 		"place_of_supply_state": so.place_of_supply_state,
 		"coupon": so.coupon,
 		"customer_notes": so.customer_notes,
-		"can_cancel": so.docstatus == 1 and so.status in CUSTOMER_CANCELLABLE,
+		"can_cancel": customer_can_cancel(so),
 		"items": items,
 		"totals": {
 			"subtotal": so.subtotal,
@@ -82,7 +89,21 @@ def serialize_order(order: str, customer: str) -> dict:
 			"grand_total": so.grand_total,
 		},
 		"history": history,
+		"shipments": fulfilment.customer_shipments(so.name) if so.docstatus == 1 else [],
 	}
+
+
+def cancel_order(customer: str, order: str, reason: str | None = None):
+	so = _get_own(order, customer)
+	if not customer_can_cancel(so):
+		frappe.throw(
+			_("This order can no longer be cancelled online. Please contact support."),
+			InvalidTransitionError,
+		)
+	reason = (reason or "").strip()[:500]
+	osm.transition(
+		order, "Cancelled", source="Customer", reason=f"Cancelled by customer: {reason or 'no reason given'}"
+	)
 
 
 def _rx_summary(so) -> dict | None:

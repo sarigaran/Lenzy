@@ -4,7 +4,14 @@ import frappe
 from frappe import _
 
 from lens_commerce.api.utils import api_response
-from lens_commerce.services import inventory, purchasing, rx_verification, variant_generator
+from lens_commerce.services import (
+	fulfilment,
+	inventory,
+	purchasing,
+	rx_verification,
+	variant_generator,
+)
+from lens_commerce.services import order_state_machine as osm
 
 
 @frappe.whitelist(methods=["POST"])
@@ -107,6 +114,99 @@ def supplier_options(order: str):
 		sku = frappe.db.get_value("Product Variant", line["variant"], "sku")
 		out.append({**line, "sku": sku, "suppliers": suppliers})
 	return api_response(out)
+
+
+# ---- Orders & fulfilment (Order Manager; warehouse steps also Inventory Manager)
+
+ORDER_ROLES = ("Order Manager", "Lens Admin", "System Manager")
+WAREHOUSE_ROLES = (*ORDER_ROLES, "Inventory Manager")
+
+
+@frappe.whitelist(methods=["POST"])
+def route_order(order: str):
+	"""Own stock first, then suppliers, for every open line. Safe to run again."""
+	frappe.only_for(ORDER_ROLES)
+	frappe.has_permission("Sales Order", "read", order, throw=True)
+	return api_response(fulfilment.route_order(order, source="Admin"))
+
+
+@frappe.whitelist(methods=["POST"])
+def set_order_status(order: str, status: str, reason: str | None = None, force: int | str = 0):
+	"""Manual order move. Without force the transition map and guards apply; force is Lens Admin only."""
+	frappe.only_for(ORDER_ROLES)
+	frappe.has_permission("Sales Order", "write", order, throw=True)
+	osm.transition(order, status, source="Admin", reason=reason, force=bool(frappe.utils.cint(force)))
+	return api_response({"status": frappe.db.get_value("Sales Order", order, "status")})
+
+
+@frappe.whitelist(methods=["GET"])
+def order_transitions(order: str):
+	"""Statuses the order may move to by hand (and, for a Lens Admin, every status for a forced move)."""
+	frappe.only_for(ORDER_ROLES)
+	frappe.has_permission("Sales Order", "read", order, throw=True)
+	current = frappe.db.get_value("Sales Order", order, "status")
+	can_force = bool(set(osm.FORCE_ROLES) & set(frappe.get_roles()))
+	return api_response(
+		{
+			"current": current,
+			"next": list(osm.TRANSITIONS.get(current, ())),
+			"force": [s for s in osm.STATUSES if s != current] if can_force else [],
+		}
+	)
+
+
+@frappe.whitelist(methods=["POST"])
+def recompute_order_status(order: str):
+	frappe.only_for(ORDER_ROLES)
+	frappe.has_permission("Sales Order", "read", order, throw=True)
+	fulfilment.set_method(order)
+	return api_response({"status": fulfilment.recompute_order_status(order, source="Admin")})
+
+
+@frappe.whitelist(methods=["POST"])
+def pack_fulfilment(fulfilment_name: str):
+	frappe.only_for(WAREHOUSE_ROLES)
+	frappe.has_permission("Fulfilment", "write", fulfilment_name, throw=True)
+	return api_response(fulfilment.pack(fulfilment_name))
+
+
+@frappe.whitelist(methods=["POST"])
+def ship_fulfilment(
+	fulfilment_name: str,
+	carrier: str,
+	tracking_number: str,
+	idempotency_key: str,
+	tracking_url: str | None = None,
+	expected_delivery: str | None = None,
+):
+	frappe.only_for(WAREHOUSE_ROLES)
+	frappe.has_permission("Fulfilment", "write", fulfilment_name, throw=True)
+	return api_response(
+		fulfilment.ship(
+			fulfilment_name,
+			carrier,
+			tracking_number,
+			idempotency_key,
+			tracking_url or None,
+			expected_delivery or None,
+		)
+	)
+
+
+@frappe.whitelist(methods=["POST"])
+def update_shipment(
+	shipment: str,
+	status: str,
+	location: str | None = None,
+	remarks: str | None = None,
+	event_time: str | None = None,
+):
+	"""Manual courier update / proof of delivery entry."""
+	frappe.only_for(WAREHOUSE_ROLES)
+	frappe.has_permission("Shipment", "write", shipment, throw=True)
+	return api_response(
+		fulfilment.update_shipment(shipment, status, location, remarks, event_time or None, source="Manual")
+	)
 
 
 # ---- Inventory (Inventory Manager)

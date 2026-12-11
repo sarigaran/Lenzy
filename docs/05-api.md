@@ -179,8 +179,21 @@ Phase 9 implementation notes (`services/inventory.py`, `services/allocation.py`)
 - Daily `expire_batches`: reservations on expired batches move to valid stock (FEFO) or are released with a note on the order; reservations on short-dated batches move only when longer-dated stock exists; expired available stock is written off; batch statuses are refreshed. Weekly `ledger_check_job` repairs the Inventory cache and logs ledger mismatches.
 - Invariant (tested with random operation sequences): received = available + reserved + sold + expired + damaged + returned, and every bucket equals its ledger sum.
 - Stock Replenishment dispatch (supplier) records courier details on the PO; no Shipment is created without a customer order.
+
+**As built (Phase 10, orders & fulfilment):**
+- Router (`services/fulfilment.route_order`): tops up reservations from stock that arrived since checkout, turns own-stock reservations into From Stock fulfilments (one per warehouse), then raises supplier POs for the rest. Runs as a background job after the order reaches Processing; a 10-minute cron sweeps orders that were never routed.
+- Order status is recomputed from fulfilments and customer-bound shipments (least advanced fulfilment) after every PO, dispatch, receipt, pack/ship and courier update; it only moves forward, except Purchase Order Created -> Supplier Assigned after a rejection.
+- Delivery sells each fulfilment's reserved stock; order Delivered captures the COD payment and marks the order Paid.
+- `orders.cancel` (customer): any cancellable status until something is packed or shipped. `orders.get` adds `shipments` (carrier, tracking, events, item ids; no supplier or warehouse).
+- `supplier.update_shipment`: supplier tracking updates on its own drop-ship shipments.
+- Customer emails: one per order per request (placed, prescription needed, prescription verified, confirmed, dispatched with tracking, delivered, cancelled), queued before commit. SMS waits for an SMS gateway.
+- Desk document Cancel on Sales Order is blocked; use Change Status -> Cancelled.
 | POST | `admin.adjust_stock` | Inventory Manager | reason required |
-| POST | `admin.create_shipment` / `admin.update_shipment_status` | Order Manager | |
+| POST | `admin.route_order` | Order Manager | own stock first, then suppliers; safe to repeat |
+| POST | `admin.pack_fulfilment` / `admin.ship_fulfilment` | Order / Inventory Manager | ship needs idempotency_key |
+| POST | `admin.update_shipment` | Order / Inventory Manager | courier status + tracking event |
+| POST | `admin.set_order_status` | Order Manager (force: Lens Admin + reason) | map + guards unless forced |
+| GET | `admin.order_transitions` / POST `admin.recompute_order_status` | Order Manager | |
 | POST | `admin.process_refund` | Finance | |
 
 ## 5.3 Implementation pattern

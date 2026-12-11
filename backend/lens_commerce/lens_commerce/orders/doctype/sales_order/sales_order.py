@@ -95,6 +95,13 @@ class SalesOrder(Document):
 		if flt(self.grand_total) <= 0:
 			frappe.throw(_("Order total must be greater than 0"))
 
+	def before_cancel(self):
+		# document cancel would skip stock release, PO cancellation and refunds
+		frappe.throw(
+			_("Cancel orders with Actions > Change Status > Cancelled; the order record stays submitted"),
+			frappe.ValidationError,
+		)
+
 	def on_trash(self):
 		if self.docstatus == 0 and frappe.db.exists("Payment Record", {"sales_order": self.name}):
 			frappe.throw(_("Order has payments and cannot be deleted"))

@@ -8,6 +8,8 @@ const LABELS: Partial<Record<OrderStatus, string>> = {
   "Prescription Approved": "Prescription verified",
   "Supplier Assigned": "Processing",
   "Purchase Order Created": "Processing",
+  Dispatched: "Shipped",
+  Shipped: "On the way",
 };
 
 export function orderStatusLabel(status: OrderStatus): string {

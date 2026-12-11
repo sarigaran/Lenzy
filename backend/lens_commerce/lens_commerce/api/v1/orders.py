@@ -26,3 +26,12 @@ def attach_prescription(order: str, prescription: str):
 	customer = require_customer()
 	prescriptions.attach_to_order(customer, order, prescription)
 	return api_response(orders.serialize_order(order, customer))
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=10, seconds=60 * 60)
+def cancel(order: str, reason: str | None = None):
+	"""Customer cancels their own order before it is sent to suppliers / packed."""
+	customer = require_customer()
+	orders.cancel_order(customer, order, reason)
+	return api_response(orders.serialize_order(order, customer))

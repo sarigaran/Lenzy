@@ -7,7 +7,7 @@ from frappe.rate_limiter import rate_limit
 
 from lens_commerce.api.utils import api_response, page_meta, paginate
 from lens_commerce.permissions import get_user_suppliers, is_supplier_only_user
-from lens_commerce.services import purchasing
+from lens_commerce.services import fulfilment, purchasing
 
 STAFF_ROLES = ("Purchase Manager", "Lens Admin", "System Manager")
 PO_STATUSES = (
@@ -145,3 +145,33 @@ def add_dispatch(
 def update_availability(rows: list | str, supplier: str | None = None):
 	supplier = _own_supplier(supplier)
 	return api_response(purchasing.update_availability(supplier, _parse(rows) or []))
+
+
+SUPPLIER_SHIPMENT_STATUSES = ("In Transit", "Out for Delivery", "Delivered", "Delivery Failed")
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=120, seconds=60)
+def update_shipment(
+	shipment: str,
+	status: str,
+	location: str | None = None,
+	remarks: str | None = None,
+	event_time: str | None = None,
+):
+	"""Tracking updates on a supplier's own direct (drop-ship) shipments."""
+	scope = _scope()
+	ship = frappe.db.get_value("Shipment", shipment, ["supplier", "leg"], as_dict=True)
+	if not ship or (scope is not None and ship.supplier not in scope) or ship.leg != "Supplier to Customer":
+		frappe.throw(_("Shipment not found"), frappe.DoesNotExistError)
+	return api_response(
+		fulfilment.update_shipment(
+			shipment,
+			status,
+			location,
+			remarks,
+			event_time or None,
+			source="Supplier",
+			allowed=SUPPLIER_SHIPMENT_STATUSES,
+		)
+	)
