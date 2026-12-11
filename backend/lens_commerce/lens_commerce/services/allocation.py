@@ -203,7 +203,43 @@ def receive(
 	reference_name: str | None = None,
 	remarks: str | None = None,
 ) -> str:
-	"""Book a received batch into Available stock (Receipt movement). Returns the Stock Batch name."""
+	"""Book received goods into Available stock (Receipt movement). Returns the Stock Batch name.
+
+	The same lot (batch_no, variant, supplier) received again tops up the existing batch, which must be
+	in the same warehouse with the same dates.
+	"""
+	batch_no = (batch_no or "").strip().upper()
+	existing = frappe.db.get_value(
+		"Stock Batch",
+		{"batch_no": batch_no, "product_variant": product_variant, "supplier": supplier},
+		["name", "warehouse", "expiry_date", "manufacturing_date"],
+		as_dict=True,
+		for_update=True,
+	)
+	if existing:
+		if existing.warehouse != warehouse or str(existing.expiry_date) != str(
+			frappe.utils.getdate(expiry_date)
+		):
+			frappe.throw(
+				_("Batch {0} already exists in {1} with expiry {2}; check the batch details").format(
+					batch_no, existing.warehouse, existing.expiry_date
+				)
+			)
+		doc = frappe.get_doc("Stock Batch", existing.name)
+		# received_qty is set-once for users; the ledger raises it with each receipt
+		doc.db_set("received_qty", cint(doc.received_qty) + cint(qty), update_modified=False)
+		move(
+			doc.name,
+			qty,
+			"External",
+			"Available",
+			"Receipt",
+			reference_doctype,
+			reference_name,
+			None,
+			remarks,
+		)
+		return doc.name
 	batch = frappe.get_doc(
 		{
 			"doctype": "Stock Batch",
@@ -222,3 +258,57 @@ def receive(
 		batch.name, qty, "External", "Available", "Receipt", reference_doctype, reference_name, None, remarks
 	)
 	return batch.name
+
+
+def reserve_from_batch(
+	stock_batch: str, qty: int, reference_doctype: str, reference_name: str, reference_row: str
+) -> None:
+	"""Reserve from one specific batch (goods received for a Back-to-Back order line)."""
+	move(
+		stock_batch,
+		qty,
+		"Available",
+		"Reserved",
+		"Reservation",
+		reference_doctype,
+		reference_name,
+		reference_row,
+	)
+
+
+def reserved_rows(reference_doctype: str, reference_name: str) -> list[dict]:
+	"""Still-reserved qty per (batch, reference row) for a document."""
+	return frappe.db.sql(
+		"""
+		select stock_batch, reference_row,
+			sum(case movement_type when 'Reservation' then qty else -qty end) as qty
+		from `tabStock Movement`
+		where reference_doctype = %s and reference_name = %s
+			and movement_type in ('Reservation', 'Reservation Release', 'Sale')
+		group by stock_batch, reference_row
+		having qty > 0
+		order by stock_batch
+		""",
+		(reference_doctype, reference_name),
+		as_dict=True,
+	)
+
+
+def sell(reference_doctype: str, reference_name: str, reference_row: str | None = None) -> int:
+	"""Reserved -> Sold for a delivered document (optionally one row). Returns qty sold."""
+	sold = 0
+	for row in reserved_rows(reference_doctype, reference_name):
+		if reference_row and row.reference_row != reference_row:
+			continue
+		move(
+			row.stock_batch,
+			cint(row.qty),
+			"Reserved",
+			"Sold",
+			"Sale",
+			reference_doctype,
+			reference_name,
+			row.reference_row,
+		)
+		sold += cint(row.qty)
+	return sold

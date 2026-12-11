@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 
 from lens_commerce.api.utils import api_response
-from lens_commerce.services import purchasing, rx_verification, variant_generator
+from lens_commerce.services import inventory, purchasing, rx_verification, variant_generator
 
 
 @frappe.whitelist(methods=["POST"])
@@ -107,3 +107,37 @@ def supplier_options(order: str):
 		sku = frappe.db.get_value("Product Variant", line["variant"], "sku")
 		out.append({**line, "sku": sku, "suppliers": suppliers})
 	return api_response(out)
+
+
+# ---- Inventory (Inventory Manager)
+
+INVENTORY_ROLES = ("Inventory Manager", "Lens Admin", "System Manager")
+
+
+def _parse(value):
+	return frappe.parse_json(value) if isinstance(value, str) and value.strip() else value
+
+
+@frappe.whitelist(methods=["POST"])
+def receive_purchase_order(po: str, lines: list | str, warehouse: str | None = None):
+	"""Book supplier goods into a business warehouse (batch + expiry per line)."""
+	frappe.only_for(INVENTORY_ROLES)
+	return api_response(inventory.receive_purchase_order(po, _parse(lines) or [], warehouse or None))
+
+
+@frappe.whitelist(methods=["POST"])
+def adjust_stock(stock_batch: str, adjustment: str, qty: int, reason: str):
+	frappe.only_for(INVENTORY_ROLES)
+	return api_response(inventory.adjust(stock_batch, adjustment, qty, reason))
+
+
+@frappe.whitelist(methods=["POST"])
+def rebuild_inventory(product_variant: str | None = None):
+	frappe.only_for(INVENTORY_ROLES)
+	return api_response({"rows_fixed": inventory.rebuild_inventory(product_variant or None)})
+
+
+@frappe.whitelist(methods=["GET"])
+def check_stock_ledger(stock_batch: str | None = None):
+	frappe.only_for((*INVENTORY_ROLES, "Auditor", "Finance"))
+	return api_response(inventory.check_ledger(stock_batch or None))

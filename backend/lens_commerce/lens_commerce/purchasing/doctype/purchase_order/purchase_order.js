@@ -15,6 +15,13 @@ frappe.ui.form.on("Purchase Order", {
 		if (["Confirmed", "Partially Confirmed"].includes(status)) {
 			frm.add_custom_button(__("Add Dispatch"), () => dispatch_dialog(frm)).addClass("btn-primary");
 		}
+		const receivable = ["Confirmed", "Partially Confirmed", "Dispatched", "Partially Received"].concat(
+			frm.doc.po_type === "Stock Replenishment" ? ["Sent"] : [],
+		);
+		const can_receive = ["Inventory Manager", "Lens Admin", "System Manager"].some((r) => frappe.user.has_role(r));
+		if (frm.doc.po_type !== "Drop Ship" && receivable.includes(status) && can_receive) {
+			frm.add_custom_button(__("Receive"), () => receive_dialog(frm)).addClass("btn-primary");
+		}
 		if (frm.doc.sales_order && !frappe.user.has_role("Supplier User")) {
 			frm.add_custom_button(__("Sales Order"), () => frappe.set_route("Form", "Sales Order", frm.doc.sales_order), __("View"));
 		}
@@ -129,5 +136,54 @@ function dispatch_dialog(frm) {
 		},
 	});
 	d.idempotency_key = frappe.utils.get_random(20); // one per dialog: double clicks do not duplicate
+	d.show();
+}
+
+function receive_dialog(frm) {
+	const open = frm.doc.items.filter((r) => (r.dispatched_qty || r.confirmed_qty || r.qty) > (r.received_qty || 0));
+	const d = new frappe.ui.Dialog({
+		title: __("Receive Goods"),
+		size: "extra-large",
+		fields: [
+			{ fieldname: "warehouse", fieldtype: "Link", options: "Warehouse", label: __("Warehouse"), default: frm.doc.ship_to_warehouse, reqd: 1,
+				get_query: () => ({ filters: { warehouse_type: "Business", is_active: 1 } }) },
+			{
+				fieldname: "lines",
+				fieldtype: "Table",
+				label: __("Lines"),
+				cannot_add_rows: true,
+				in_place_edit: true,
+				data: open.map((r) => ({
+					item: r.name,
+					variant: item_label(r),
+					qty: (r.dispatched_qty || r.confirmed_qty || r.qty) - (r.received_qty || 0),
+					damaged_qty: 0,
+					batch_no: r.batch_no,
+					manufacturing_date: r.manufacturing_date,
+					expiry_date: r.expiry_date,
+				})),
+				fields: [
+					{ fieldname: "item", fieldtype: "Data", hidden: 1 },
+					{ fieldname: "variant", fieldtype: "Data", label: __("Item"), read_only: 1, in_list_view: 1, columns: 3 },
+					{ fieldname: "qty", fieldtype: "Int", label: __("Good qty"), in_list_view: 1, columns: 1 },
+					{ fieldname: "damaged_qty", fieldtype: "Int", label: __("Damaged"), in_list_view: 1, columns: 1 },
+					{ fieldname: "batch_no", fieldtype: "Data", label: __("Batch"), in_list_view: 1, columns: 2, reqd: 1 },
+					{ fieldname: "manufacturing_date", fieldtype: "Date", label: __("Mfg date"), in_list_view: 1, columns: 1, reqd: 1 },
+					{ fieldname: "expiry_date", fieldtype: "Date", label: __("Expiry"), in_list_view: 1, columns: 2, reqd: 1 },
+				],
+			},
+		],
+		primary_action_label: __("Receive"),
+		primary_action(values) {
+			const lines = (values.lines || []).filter((l) => (l.qty || 0) + (l.damaged_qty || 0) > 0);
+			frappe.call({
+				method: "lens_commerce.api.v1.admin.receive_purchase_order",
+				args: { po: frm.doc.name, warehouse: values.warehouse, lines: JSON.stringify(lines) },
+				freeze: true,
+				callback: () => frm.reload_doc(),
+			});
+			d.hide();
+		},
+	});
 	d.show();
 }

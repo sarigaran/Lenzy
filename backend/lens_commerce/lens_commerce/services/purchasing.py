@@ -382,7 +382,7 @@ def add_dispatch(
 		frappe.throw(_("A dispatch reference (idempotency key) is required"))
 	key = sha256_hash(f"{po}:{idempotency_key}")[:40]
 	existing = frappe.db.get_value("Shipment", {"idempotency_key": key}, "name")
-	if existing:
+	if existing or frappe.cache.get_value(f"lc:po-dispatch:{key}"):
 		return {"shipment": existing, "created": False}
 
 	doc = _get_po(po, DISPATCHABLE_PO, "dispatch")
@@ -422,6 +422,15 @@ def add_dispatch(
 	_save(doc)
 
 	drop_ship = doc.po_type == "Drop Ship"
+	if not doc.fulfilment:
+		# stock replenishment: no customer order, so no shipment record; keep the courier details on the PO
+		note = f"Dispatched {today()} via {carrier[:60]} {tracking_number[:60]}"
+		frappe.db.set_value("Purchase Order", doc.name, "notes", "\n".join(filter(None, [doc.notes, note])))
+		frappe.db.after_commit.add(
+			lambda: frappe.cache.set_value(f"lc:po-dispatch:{key}", 1, expires_in_sec=7 * 86400)
+		)
+		audit.log("Update", "Purchase Order", po, remarks=note)
+		return {"shipment": None, "created": True, "status": doc.status}
 	shipment = frappe.get_doc(
 		{
 			"doctype": "Shipment",

@@ -169,6 +169,16 @@ Phase 8 implementation notes (`services/purchasing.py`):
 | POST | `admin.create_purchase_orders` | Order Manager, Purchase Manager | POs for lines own stock does not cover (Sales Order button "Create Purchase Orders") |
 | GET | `admin.supplier_options` | Order Manager, Purchase Manager | uncovered lines with ranked suppliers |
 | POST | `admin.receive_purchase_order` | Inventory Manager | lines + batch/expiry → Stock Batch + Receipt movements |
+| POST | `admin.adjust_stock` | Inventory Manager | `{stock_batch, adjustment: Count Gain|Count Loss|Damage, qty, reason}` |
+| POST | `admin.rebuild_inventory` | Inventory Manager | recompute Inventory cache from Stock Batches |
+| GET | `admin.check_stock_ledger` | Inventory Manager, Auditor, Finance | batches whose buckets disagree with the ledger |
+
+Phase 9 implementation notes (`services/inventory.py`, `services/allocation.py`):
+- Receiving: Back-to-Back and Stock Replenishment POs only (replenishment may be received while still Sent). Batch details default to the supplier's dispatch entry; stock expiring before today + `min_shelf_life_days` is refused; `damaged_qty` goes straight to Damaged. The same lot received again tops up its batch. Back-to-Back goods are reserved to their order line (item Reserved); a fully received PO marks its fulfilment Received at Warehouse and the inbound shipment Delivered.
+- Adjustments: Count Gain/Loss change `received_qty` together with an External ↔ Available Adjustment movement; Damage moves Available → Damaged. A reason is required.
+- Daily `expire_batches`: reservations on expired batches move to valid stock (FEFO) or are released with a note on the order; reservations on short-dated batches move only when longer-dated stock exists; expired available stock is written off; batch statuses are refreshed. Weekly `ledger_check_job` repairs the Inventory cache and logs ledger mismatches.
+- Invariant (tested with random operation sequences): received = available + reserved + sold + expired + damaged + returned, and every bucket equals its ledger sum.
+- Stock Replenishment dispatch (supplier) records courier details on the PO; no Shipment is created without a customer order.
 | POST | `admin.adjust_stock` | Inventory Manager | reason required |
 | POST | `admin.create_shipment` / `admin.update_shipment_status` | Order Manager | |
 | POST | `admin.process_refund` | Finance | |
