@@ -1,21 +1,19 @@
-import { Construction } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { redirect } from "next/navigation";
 
-import { EmptyState } from "@/components/common/empty-state";
-import { Button } from "@/components/ui/button";
+import { CheckoutFlow } from "@/features/checkout/checkout-flow";
+import { FrappeError, sessionGet } from "@/services/frappe-server";
+import { endpoints } from "@/services/endpoints";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
+export const dynamic = "force-dynamic";
 
-export default function CheckoutPage() {
-  return (
-    <div className="container-page py-12">
-      <EmptyState
-        icon={Construction}
-        title="Online checkout is coming soon"
-        description="Your cart is saved on this device. Address, prescription and payment steps are being set up."
-        action={<Button asChild variant="outline"><Link href="/cart">Back to cart</Link></Button>}
-      />
-    </div>
-  );
+export default async function CheckoutPage() {
+  try {
+    await sessionGet(endpoints.auth.me);
+  } catch (e) {
+    if (e instanceof FrappeError && (e.status === 401 || e.status === 403)) redirect("/login?next=/checkout");
+    throw e;
+  }
+  return <CheckoutFlow />;
 }

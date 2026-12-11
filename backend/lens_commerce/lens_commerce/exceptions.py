@@ -21,3 +21,11 @@ class PrescriptionRequiredError(LensCommerceError):
 
 class NotCustomerError(frappe.PermissionError):
 	http_status_code = 403
+
+
+class CouponError(LensCommerceError):
+	http_status_code = 422
+
+
+class EmptyCartError(LensCommerceError):
+	http_status_code = 422

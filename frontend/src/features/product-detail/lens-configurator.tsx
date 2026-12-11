@@ -9,12 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useCart } from "@/hooks/use-cart";
 import { deliveryEstimate, formatINR } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 import { ApiError, api } from "@/services/frappe-client";
 import { endpoints } from "@/services/endpoints";
-import { type CartEye, useGuestCart } from "@/stores/guest-cart-store";
+import type { CartEye } from "@/stores/guest-cart-store";
 import { useUi } from "@/stores/ui-store";
 import type { LensParams, ProductDetail, VariantOffer } from "@/types/catalog";
 
@@ -113,7 +114,8 @@ function OfferStatus({ query, complete }: { query: ReturnType<typeof useOffer>; 
 }
 
 export function LensConfigurator({ product }: { product: ProductDetail }) {
-  const addLines = useGuestCart((s) => s.addLines);
+  const cart = useCart();
+  const [adding, setAdding] = useState(false);
   const setCartOpen = useUi((s) => s.setCartOpen);
   const isLens = product.product_type === "Contact Lens";
 
@@ -148,17 +150,31 @@ export function LensConfigurator({ product }: { product: ProductDetail }) {
     ? activeEyes.reduce((sum, k) => sum + (offers[k]?.price ?? 0) * eyes[k].qty, 0)
     : (singleOffer.data?.price ?? 0) * qtySingle;
 
-  const addToCart = () => {
+  const addToCart = async () => {
     const lineGroup = crypto.randomUUID();
     const image = product.images[0]?.url ?? null;
     const base = { lineGroup, productSlug: product.slug, productName: product.name, image, requiresPrescription: product.requires_prescription };
+    let ok: boolean;
+    setAdding(true);
     if (!isLens) {
       const o = singleOffer.data;
-      if (!o) return;
-      addLines([{ ...base, variant: o.variant, sku: o.sku, eye: "N/A", params: {}, qty: qtySingle, unitPrice: o.price, mrp: o.mrp }]);
+      if (!o) return setAdding(false);
+      ok = await cart.add({
+        kind: "single",
+        slug: product.slug,
+        variant: o.variant,
+        qty: qtySingle,
+        guestLines: [{ ...base, variant: o.variant, sku: o.sku, eye: "N/A", params: {}, qty: qtySingle, unitPrice: o.price, mrp: o.mrp }],
+      });
     } else {
-      addLines(
-        activeEyes.map((k) => {
+      const eyeInput = (k: EyeKey) =>
+        eyes[k].enabled ? { params: k === "right" ? rightParams : leftParams, qty: eyes[k].qty } : undefined;
+      ok = await cart.add({
+        kind: "lens",
+        slug: product.slug,
+        right: eyeInput("right"),
+        left: eyeInput("left"),
+        guestLines: activeEyes.map((k) => {
           const o = offers[k]!;
           return {
             ...base,
@@ -171,8 +187,10 @@ export function LensConfigurator({ product }: { product: ProductDetail }) {
             mrp: o.mrp,
           };
         }),
-      );
+      });
     }
+    setAdding(false);
+    if (!ok) return;
     toast.success("Added to cart");
     setCartOpen(true);
   };
@@ -185,7 +203,7 @@ export function LensConfigurator({ product }: { product: ProductDetail }) {
           <QtyStepper value={qtySingle} onChange={setQtySingle} label="Quantity" />
         </div>
         <OfferStatus query={singleOffer} complete />
-        <Button size="lg" className="h-11 w-full" disabled={!singleOffer.data?.in_stock} onClick={addToCart}>
+        <Button size="lg" className="h-11 w-full" disabled={adding || !singleOffer.data?.in_stock} onClick={addToCart}>
           <ShoppingBag /> Add to cart · {formatINR(total)}
         </Button>
       </div>
@@ -261,7 +279,7 @@ export function LensConfigurator({ product }: { product: ProductDetail }) {
           You will be asked for a valid contact lens prescription at checkout. Our optometrists verify it before dispatch.
         </p>
       )}
-      <Button size="lg" className="h-11 w-full" disabled={!lensReady} onClick={addToCart}>
+      <Button size="lg" className="h-11 w-full" disabled={adding || !lensReady} onClick={addToCart}>
         <ShoppingBag /> {lensReady ? `Add to cart · ${formatINR(total)}` : "Select your power for each eye"}
       </Button>
     </div>

@@ -1,9 +1,9 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, now_datetime
+from frappe.utils import now_datetime
 
-from lens_commerce.services.pricing import get_unit_price
+from lens_commerce.services import pricing
 from lens_commerce.utils.line_items import validate_line_items
 
 MAX_QTY_PER_LINE = 20
@@ -20,15 +20,27 @@ class ShoppingCart(Document):
 		self.last_activity_on = now_datetime()
 
 	def set_amounts(self):
-		"""Line prices from the pricing service. Coupon/shipping/tax are applied by the cart service (Phase 6)."""
-		subtotal = 0
-		for row in self.items:
-			price = get_unit_price(row.product_variant)
-			row.unit_price = price.selling_price
-			row.amount = flt(price.selling_price * row.qty, 2)
-			subtotal += row.amount
-		self.subtotal = flt(subtotal, 2)
-		self.grand_total = flt(self.subtotal - flt(self.discount_amount) + flt(self.shipping_charge), 2)
+		"""Cart totals from the pricing service. No address yet, so no GST split or COD fee."""
+		q = pricing.quote(
+			[
+				{"key": i, "product": r.product, "product_variant": r.product_variant, "qty": r.qty}
+				for i, r in enumerate(self.items)
+			],
+			customer=self.customer,
+			coupon_code=self.coupon,
+		)
+		if self.coupon and not q.coupon:
+			self.flags.coupon_error = q.coupon_error
+		self.coupon = q.coupon
+		for row, line in zip(self.items, q.lines, strict=True):
+			row.unit_price = line.unit_price
+			row.amount = line.gross
+		self.subtotal = q.subtotal
+		self.discount_amount = q.discount_amount
+		self.tax_amount = q.tax_amount
+		self.shipping_charge = q.shipping_charge
+		self.grand_total = q.grand_total
+		return q
 
 
 def on_doctype_update():

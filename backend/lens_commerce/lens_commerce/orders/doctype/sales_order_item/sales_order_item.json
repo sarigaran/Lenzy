@@ -74,7 +74,8 @@
    "fieldname": "prescription",
    "fieldtype": "Link",
    "label": "Prescription",
-   "options": "Prescription"
+   "options": "Prescription",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "column_break_84",
@@ -171,7 +172,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-08 21:00:00.000000",
+ "modified": "2026-12-11 08:51:30.309021",
  "modified_by": "Administrator",
  "module": "Orders",
  "name": "Sales Order Item",

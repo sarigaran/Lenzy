@@ -22,7 +22,7 @@ def make_product(lens_type="Spherical", **kw):
 	data = {
 		"doctype": "Product",
 		"product_name": f"Test Lens {uid()}",
-		"brand": make_brand().name,
+		"brand": kw.pop("brand", None) or make_brand().name,
 		"category": "Monthly",
 		"product_type": "Contact Lens",
 		"lens_type": lens_type,

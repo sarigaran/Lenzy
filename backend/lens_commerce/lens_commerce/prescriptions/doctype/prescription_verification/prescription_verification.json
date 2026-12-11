@@ -29,19 +29,25 @@
    "in_list_view": 1,
    "label": "Prescription",
    "options": "Prescription",
-   "reqd": 1
+   "reqd": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "sales_order",
    "fieldtype": "Link",
    "label": "Sales Order",
-   "options": "Sales Order"
+   "options": "Sales Order",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
   },
   {
    "fieldname": "verifier",
    "fieldtype": "Link",
    "label": "Verifier",
-   "options": "User"
+   "options": "User",
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "column_break_76",
@@ -111,7 +117,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-08 21:00:00.000000",
+ "modified": "2026-12-11 08:51:30.309021",
  "modified_by": "Administrator",
  "module": "Prescriptions",
  "name": "Prescription Verification",
@@ -162,7 +168,7 @@
   }
  ],
  "sort_field": "creation",
- "sort_order": "DESC",
+ "sort_order": "ASC",
  "states": [],
  "track_changes": 1
 }

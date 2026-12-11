@@ -47,6 +47,7 @@ permission_query_conditions = {
 	"Purchase Order": "lens_commerce.permissions.purchase_order_query",
 	"Fulfilment": "lens_commerce.permissions.fulfilment_query",
 	"Shipment": "lens_commerce.permissions.shipment_query",
+	"Sales Order": "lens_commerce.permissions.sales_order_query",
 }
 
 has_permission = {
@@ -55,6 +56,7 @@ has_permission = {
 	"Purchase Order": "lens_commerce.permissions.supplier_has_permission",
 	"Fulfilment": "lens_commerce.permissions.supplier_has_permission",
 	"Shipment": "lens_commerce.permissions.supplier_has_permission",
+	"Sales Order": "lens_commerce.permissions.sales_order_has_permission",
 }
 
 # Audit log
@@ -96,4 +98,9 @@ for _doctype in ("Product", "Product Variant", "Brand", "Product Category", "Rev
 	for _event in ("on_update", "on_trash"):
 		doc_events.setdefault(_doctype, {}).setdefault(_event, []).append(_REVALIDATE_HANDLER)
 
-# Scheduler jobs are added in Phase 9 (expiry, reservations).
+# Scheduler
+# ---------
+# Stock expiry and reservation jobs are added in Phase 9.
+scheduler_events = {
+	"daily": ["lens_commerce.services.rx_verification.expire_prescriptions"],
+}

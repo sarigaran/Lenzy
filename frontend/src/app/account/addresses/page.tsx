@@ -1,10 +1,14 @@
-import { MapPin } from "lucide-react";
 import type { Metadata } from "next";
 
-import { ComingSoon } from "../coming-soon";
+import { AddressBook } from "@/features/account/address-book";
 
 export const metadata: Metadata = { title: "Addresses", robots: { index: false } };
 
 export default function AddressesPage() {
-  return <ComingSoon icon={MapPin} title="Addresses" description="Save delivery and billing addresses for faster checkout." />;
+  return (
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">Addresses</h1>
+      <AddressBook />
+    </>
+  );
 }

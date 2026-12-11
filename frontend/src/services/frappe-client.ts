@@ -52,6 +52,11 @@ export const api = {
     });
     return handle<T>(res);
   },
+  /** multipart/form-data (file uploads). The browser sets the boundary header itself. */
+  async upload<T>(method: string, form: FormData): Promise<ApiEnvelope<T>> {
+    const res = await fetch(`/api/frappe/${method}`, { method: "POST", credentials: "same-origin", body: form });
+    return handle<T>(res);
+  },
   async auth<T>(action: "login" | "logout" | "register", body?: Record<string, unknown>): Promise<ApiEnvelope<T>> {
     const res = await fetch(`/api/auth/${action}`, {
       method: "POST",

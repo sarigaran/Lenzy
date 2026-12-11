@@ -15,9 +15,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
-import { useHydrated } from "@/hooks/use-hydrated";
+import { useCart } from "@/hooks/use-cart";
 import { NAV_CATEGORIES, STORE_NAME } from "@/lib/constants";
-import { cartTotals, useGuestCart } from "@/stores/guest-cart-store";
 import { useUi } from "@/stores/ui-store";
 
 import { CartDrawer } from "./cart-drawer";
@@ -37,11 +36,8 @@ function Logo() {
 export function Header() {
   const router = useRouter();
   const { profile, isLoggedIn, logout } = useAuth();
-  const lines = useGuestCart((s) => s.lines);
+  const { count } = useCart();
   const { cartOpen, setCartOpen, mobileNavOpen, setMobileNavOpen } = useUi();
-  // cart lives in localStorage; render count only after hydration to avoid mismatch
-  const hydrated = useHydrated();
-  const count = hydrated ? cartTotals(lines).count : 0;
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">

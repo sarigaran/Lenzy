@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CartSync } from "@/features/cart/cart-sync";
 import { ApiError } from "@/services/frappe-client";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+      <CartSync />
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );

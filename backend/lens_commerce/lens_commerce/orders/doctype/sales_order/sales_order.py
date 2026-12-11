@@ -3,7 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt
 
-from lens_commerce.services.pricing import get_unit_price
+from lens_commerce.services import pricing
 from lens_commerce.utils.line_items import validate_line_items
 
 MAX_QTY_PER_LINE = 20
@@ -16,8 +16,8 @@ class SalesOrder(Document):
 		self.validate_addresses()
 		self.validate_prescription()
 		if self.docstatus == 0:
-			self.set_item_prices()
 			self.snapshot_addresses()
+			self.set_item_prices()
 
 	def validate_status_change(self):
 		"""Status is owned by services.order_state_machine (Phase 10)."""
@@ -44,24 +44,40 @@ class SalesOrder(Document):
 			frappe.throw(_("Prescription belongs to another customer"))
 
 	def set_item_prices(self):
-		"""Server-side pricing; never trust client prices. GST split, coupons and shipping arrive in Phase 6."""
-		subtotal = 0
-		for row in self.items:
-			price = get_unit_price(row.product_variant)
-			row.mrp = price.mrp
-			row.unit_price = price.selling_price
-			row.gst_rate = price.gst_rate
-			row.amount = flt(price.selling_price * row.qty - flt(row.discount_amount), 2)
-			# prices are GST-inclusive: taxable = amount / (1 + rate)
-			row.taxable_value = flt(row.amount / (1 + price.gst_rate / 100), 2)
-			row.tax_amount = flt(row.amount - row.taxable_value, 2)
-			subtotal += flt(price.selling_price * row.qty, 2)
-		self.subtotal = flt(subtotal, 2)
-		self.discount_amount = flt(sum(flt(r.discount_amount) for r in self.items), 2)
-		self.taxable_amount = flt(sum(r.taxable_value for r in self.items), 2)
-		self.grand_total = flt(
-			self.subtotal - self.discount_amount + flt(self.shipping_charge) + flt(self.cod_charge), 2
+		"""Server-side pricing; client-sent prices and totals are always overwritten."""
+		q = pricing.quote(
+			[
+				{"key": i, "product": r.product, "product_variant": r.product_variant, "qty": r.qty}
+				for i, r in enumerate(self.items)
+			],
+			customer=self.customer,
+			coupon_code=self.coupon,
+			place_of_supply_state=self.place_of_supply_state,
+			payment_method=self.payment_method,
+			strict=bool(self.flags.strict_pricing),
 		)
+		self.coupon = q.coupon
+		for row, line in zip(self.items, q.lines, strict=True):
+			row.sku = frappe.get_cached_value("Product Variant", row.product_variant, "sku")
+			row.mrp = line.mrp
+			row.unit_price = line.unit_price
+			row.gst_rate = line.gst_rate
+			row.discount_amount = line.discount_amount
+			row.amount = line.amount
+			row.taxable_value = line.taxable_value
+			row.tax_amount = line.tax_amount
+		for f in (
+			"subtotal",
+			"discount_amount",
+			"taxable_amount",
+			"cgst_amount",
+			"sgst_amount",
+			"igst_amount",
+			"shipping_charge",
+			"cod_charge",
+			"grand_total",
+		):
+			self.set(f, getattr(q, f))
 
 	def snapshot_addresses(self):
 		for field, snap in (

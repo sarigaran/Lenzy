@@ -106,3 +106,38 @@ def shipment_query(user=None, doctype=None):
 def supplier_has_permission(doc, ptype=None, user=None, debug=False):
 	# Frappe treats any falsy return (including None) as a denial; True means "no objection".
 	return _supplier_has_permission(doc, user) is not False
+
+
+# ---- Optometrists see only orders that need a prescription (docs/07 "R (Rx-linked)")
+ORDER_ROLES = frozenset(
+	{
+		"System Manager",
+		"Lens Admin",
+		"Order Manager",
+		"Support Agent",
+		"Finance",
+		"Inventory Manager",
+		"Purchase Manager",
+		"Auditor",
+	}
+)
+
+
+def _optometrist_only(user: str | None) -> bool:
+	user = user or frappe.session.user
+	if user == "Administrator":
+		return False
+	roles = set(frappe.get_roles(user))
+	return "Optometrist" in roles and not (roles & ORDER_ROLES)
+
+
+def sales_order_query(user=None, doctype=None):
+	if _optometrist_only(user):
+		return "`tabSales Order`.`prescription_required` = 1"
+	return ""
+
+
+def sales_order_has_permission(doc, ptype=None, user=None, debug=False):
+	if _optometrist_only(user):
+		return bool(doc.get("prescription_required"))
+	return True

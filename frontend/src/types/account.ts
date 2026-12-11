@@ -7,6 +7,7 @@ export type Profile = {
   marketing_consent: boolean;
   default_shipping_address: string | null;
   default_billing_address: string | null;
+  cart_count?: number;
 };
 
 export type StoreInfo = {

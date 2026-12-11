@@ -42,7 +42,7 @@ class Prescription(Document):
 
 	def validate_eyes(self):
 		filled = [eye for eye in EYES if self.get(f"{eye}_sph") not in (None, "") or self.get(f"{eye}_cyl")]
-		if not filled and not self.prescription_file:
+		if not filled and not self.prescription_file and not self.flags.file_pending:
 			frappe.throw(_("Enter values for at least one eye or attach the prescription"))
 		for eye in EYES:
 			label = _("Right eye") if eye == "od" else _("Left eye")

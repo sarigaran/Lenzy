@@ -20,7 +20,7 @@ export function AccountNav() {
   return (
     <nav aria-label="Account" className="flex gap-1 overflow-x-auto lg:flex-col">
       {ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href;
+        const active = href === "/account" ? pathname === href : pathname.startsWith(href);
         return (
           <Link
             key={href}

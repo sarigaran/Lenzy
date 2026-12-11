@@ -7,12 +7,11 @@ import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { CartLineItem } from "@/features/cart/cart-line-item";
+import { useCart } from "@/hooks/use-cart";
 import { formatINR } from "@/lib/format";
-import { cartTotals, useGuestCart } from "@/stores/guest-cart-store";
 
 export function CartDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const lines = useGuestCart((s) => s.lines);
-  const { subtotal, savings, count } = cartTotals(lines);
+  const { lines, subtotal, savings, count, updateQty, remove, isMutating } = useCart();
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -37,7 +36,7 @@ export function CartDrawer({ open, onOpenChange }: { open: boolean; onOpenChange
           <>
             <div className="flex-1 divide-y overflow-y-auto px-4">
               {lines.map((line) => (
-                <CartLineItem key={line.id} line={line} compact />
+                <CartLineItem key={line.id} line={line} compact disabled={isMutating} onQtyChange={updateQty} onRemove={remove} />
               ))}
             </div>
             <SheetFooter className="border-t">

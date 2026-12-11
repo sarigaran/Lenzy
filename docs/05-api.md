@@ -66,7 +66,7 @@ Availability rule: a variant is in stock when a sellable, active warehouse holds
 |---|---|---|---|
 | GET/POST | `account.get_profile` / `account.update_profile` | C | |
 | GET | `account.list_addresses` | C | |
-| POST | `account.add_address` / `update_address` / `delete_address` / `set_default_address` | C | |
+| POST | `account.add_address` / `update_address` / `delete_address` / `set_default_address` | C | delete is a soft delete (orders keep the snapshot); default address also becomes the profile's default shipping/billing |
 | POST | `account.update_consent` | C | marketing consent toggle |
 | POST | `account.export_my_data` | C | DPDP access request → emailed archive (1/day) |
 | POST | `account.request_erasure` | C | DPDP erasure → staff queue |
@@ -80,11 +80,18 @@ Availability rule: a variant is in stock when a sellable, active warehouse holds
 | POST | `prescriptions.submit` | C | Draft → Submitted (creates verification) |
 | GET | `prescriptions.download` | C, Optometrist | streams private file; Audit Log `Download File` |
 
+Phase 7 implementation notes (`services/prescriptions.py`, `rx_files.py`, `rx_verification.py`):
+- `create`/`update` take multipart form fields (`patient_name`, `relation`, `prescription_type`, `prescription_date`, `expiry_date`, `prescriber_*`, `clinic_name`, `od_*`/`os_*`) plus optional `file`; `create` also takes `submit=1` and `order` (attach to a Prescription Pending order). The BFF forwards multipart only to these two methods (≤ 6 MB).
+- Files: extension must match magic bytes (PDF/JPG/PNG), ≤ 5 MB, PDFs must parse and contain no JavaScript; stored private with random names (`rx-<hex>.<ext>`). Unauthorised download attempts are logged as `Permission Denied`.
+- Customer view adds `needs_info` + `review_note` (optometrist message), `can_edit/can_submit/can_delete`, `usable`. Needs Info returns the Rx to Draft; Reject sets Rejected. Delete hides (is_active=0) prescriptions used by orders.
+- Optometrist actions (Desk, `admin.*`, Optometrist/Lens Admin/System Manager): `start_rx_review`, `decide_rx_verification(decision: Approved|Needs Info|Rejected, notes, checklist)`, `rx_match_report` (order lines vs Rx: SPH/CYL/AXIS/ADD errors, BC/DIA warnings). Approving a mismatched order needs notes; spectacle Rx cannot be approved.
+- `rx_verification.sync_order` reconciles the order Rx states (Prescription Pending → Under Review → Approved → Processing) after every Rx event; an approved, unexpired Rx that matches the order skips verification. Daily job expires approved Rx past `expiry_date`.
+
 ### cart
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
 | GET | `cart.get` | C | server-priced cart |
-| POST | `cart.add_item` | C | `{product, right: {params, qty}?, left: {params, qty}?, prescription?}` or `{variant, qty}` for non-lens |
+| POST | `cart.add_item` | C | `{slug, right: {params, qty}?, left: {params, qty}?, prescription?}` or `{slug, variant, qty}` for non-lens |
 | POST | `cart.update_item` / `cart.remove_item` | C | by line / line_group |
 | POST | `cart.apply_coupon` / `cart.remove_coupon` | C | 10/10min |
 | POST | `cart.merge_guest_cart` | C | items from local store, after login |
@@ -97,11 +104,19 @@ Availability rule: a variant is in stock when a sellable, active warehouse holds
 | POST | `checkout.get_summary` | C | address + payment method → totals (GST split, shipping, COD fee), Rx requirement |
 | POST | `checkout.place_order` | C | `{shipping_address, billing_address, payment_method, prescription?, idempotency_key}` → order; 5/min |
 
+Phase 6 implementation notes:
+- **Pricing** (`services/pricing.py`) is the only source of totals. Prices are GST-inclusive; coupon discount is spread pro-rata over eligible lines; shipping + COD fee are taxed at the highest line GST rate (composite supply). Place of supply = shipping address state: same as `seller_state` → CGST+SGST, else IGST. Cart view has no address, so no split.
+- **Rx modes** (`services/rx_policy.py`): All Lens Orders → every contact lens; Toric & Multifocal Only → those lens types; Optional → never. Without an approved, unexpired Rx the order goes to `Prescription Pending` (stock stays reserved).
+- **place_order** locks the customer's Active cart row, re-prices strictly (coupon row locked), inserts + submits the Sales Order, reserves own stock FEFO under `SELECT … FOR UPDATE` (`services/allocation.py`), and rolls back with `OutOfStockError` (409) if a line is neither reservable nor supplier-fulfillable. `idempotency_key` is stored as a customer-scoped hash (unique). Lock conflicts (MariaDB 1213/1020) are retried up to 3 times in a fresh transaction. COD creates a submitted Payment Record (status Pending); order `payment_status` = Pending.
+- **Serviceability**: no courier integration yet; any valid Indian pincode is serviceable (Phase 11).
+- Only COD is accepted; `Prepaid` waits for the payment gateway phase.
+
 ### orders
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
 | GET | `orders.list` | C | paginated |
 | GET | `orders.get` | C | lines, totals, fulfilments (customer-safe view) |
+| POST | `orders.attach_prescription` | C | `{order, prescription}`; order must be Prescription Pending → queues verification |
 | GET | `orders.track` | C | status history + shipments + tracking events |
 | POST | `orders.cancel` | C | allowed before `Dispatched` |
 | GET | `orders.download_invoice` | C | PDF (Frappe print format) |

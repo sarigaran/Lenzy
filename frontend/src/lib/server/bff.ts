@@ -17,7 +17,16 @@ export function isSameOrigin(req: NextRequest): boolean {
   }
   const allowed = new Set([req.nextUrl.origin]);
   if (process.env.NEXT_PUBLIC_SITE_URL) allowed.add(new URL(process.env.NEXT_PUBLIC_SITE_URL).origin);
-  return allowed.has(origin);
+  if (allowed.has(origin)) return true;
+  // Accept when Origin matches the Host the browser actually hit (e.g. lens.localhost:3000 in dev,
+  // where Next resolves nextUrl to localhost). Prefer the proxy-supplied host when present.
+  const host = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || req.headers.get("host");
+  if (!host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
 }
 
 export function clientIp(req: NextRequest): string | undefined {

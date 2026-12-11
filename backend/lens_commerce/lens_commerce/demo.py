@@ -190,14 +190,68 @@ def _stock(product: str, sph_values: list[float], supplier: str):
 		):
 			if frappe.db.exists("Inventory", {"product_variant": variant, "warehouse": "Main Warehouse"}):
 				continue
-			frappe.get_doc(
-				{
-					"doctype": "Inventory",
-					"product_variant": variant,
-					"warehouse": "Main Warehouse",
-					"available_qty": 12,
-				}
-			).insert(ignore_permissions=True)
+			_receive_demo_batch(variant, 12, supplier)
+
+
+def _receive_demo_batch(variant: str, qty: int, supplier: str):
+	from lens_commerce.services.allocation import receive
+
+	receive(
+		variant,
+		qty,
+		supplier,
+		"Main Warehouse",
+		f"DEMO-{frappe.generate_hash(length=8).upper()}",
+		add_days(today(), -60),
+		add_days(today(), 700),
+		remarks="Demo stock",
+	)
+
+
+def backfill_demo_batches() -> dict:
+	"""Older demo seeds wrote Inventory rows without Stock Batches, so nothing could be reserved.
+	Create one batch per such row (quantities unchanged). Safe to re-run."""
+	rows = frappe.db.sql(
+		"""
+		select inv.name, inv.product_variant, inv.warehouse, inv.available_qty
+		from `tabInventory` inv
+		where inv.available_qty > 0 and not exists (
+			select 1 from `tabStock Batch` b
+			where b.product_variant = inv.product_variant and b.warehouse = inv.warehouse
+		)
+		""",
+		as_dict=True,
+	)
+	supplier = _demo_supplier()
+	for row in rows:
+		batch = frappe.get_doc(
+			{
+				"doctype": "Stock Batch",
+				"batch_no": f"DEMO-{frappe.generate_hash(length=8).upper()}",
+				"product_variant": row.product_variant,
+				"supplier": supplier,
+				"warehouse": row.warehouse,
+				"manufacturing_date": add_days(today(), -60),
+				"expiry_date": add_days(today(), 700),
+				"received_qty": row.available_qty,
+				"available_qty": row.available_qty,
+			}
+		).insert(ignore_permissions=True)
+		frappe.get_doc(
+			{
+				"doctype": "Stock Movement",
+				"movement_type": "Receipt",
+				"product_variant": row.product_variant,
+				"stock_batch": batch.name,
+				"warehouse": row.warehouse,
+				"qty": row.available_qty,
+				"from_bucket": "External",
+				"to_bucket": "Available",
+				"remarks": "Demo stock backfill",
+			}
+		).insert(ignore_permissions=True)
+	frappe.db.commit()
+	return {"batches_created": len(rows)}
 
 
 DEMO_FAQS = [
@@ -325,14 +379,7 @@ def seed_demo_catalog():
 		product.is_published = 1
 		product.save(ignore_permissions=True)
 		variant = frappe.db.get_value("Product Variant", {"product": product.name}, "name")
-		frappe.get_doc(
-			{
-				"doctype": "Inventory",
-				"product_variant": variant,
-				"warehouse": "Main Warehouse",
-				"available_qty": 40,
-			}
-		).insert(ignore_permissions=True)
+		_receive_demo_batch(variant, 40, supplier)
 		created.append(product.product_name)
 	frappe.db.commit()
 	return {"created": created}

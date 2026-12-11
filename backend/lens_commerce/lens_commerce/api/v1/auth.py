@@ -225,8 +225,12 @@ def logout():
 
 @frappe.whitelist(methods=["GET"])
 def me():
+	from lens_commerce.services import cart as cart_service
+
 	customer = require_customer()
-	return api_response(serialize_profile(customer))
+	profile = serialize_profile(customer)
+	profile["cart_count"] = cart_service.count(customer)
+	return api_response(profile)
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
