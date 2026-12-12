@@ -31,7 +31,7 @@ const LINKS = {
 export async function Footer() {
   const info = await getStoreInfo();
   return (
-    <footer className="mt-24 border-t border-white/10 bg-white/[0.03] backdrop-blur-xl">
+    <footer className="mt-24 border-t border-black/10 bg-white/60 backdrop-blur-xl">
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-3">
           <p className="text-lg font-semibold">{STORE_NAME}</p>

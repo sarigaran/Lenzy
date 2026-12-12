@@ -25,7 +25,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={client}>
       <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
       <CartSync />
-      <Toaster theme="dark" richColors position="top-center" />
+      <Toaster theme="light" richColors position="top-center" />
     </QueryClientProvider>
   );
 }

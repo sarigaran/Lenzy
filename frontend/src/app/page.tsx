@@ -17,10 +17,10 @@ const TRUST = [
 ];
 
 const CATEGORY_TILES = [
-  { slug: "daily-disposable", title: "Daily disposables", text: "Fresh pair every day", tone: "hover:border-neon-blue/50 hover:shadow-[0_0_32px_-8px_var(--neon-blue)]" },
-  { slug: "monthly", title: "Monthly lenses", text: "Comfort that lasts", tone: "hover:border-neon-rose/50 hover:shadow-[0_0_32px_-8px_var(--neon-rose)]" },
-  { slug: "toric", title: "Toric for astigmatism", text: "Stable, sharp vision", tone: "hover:border-neon-blue/50 hover:shadow-[0_0_32px_-8px_var(--neon-blue)]" },
-  { slug: "coloured", title: "Coloured lenses", text: "Natural-looking shades", tone: "hover:border-neon-rose/50 hover:shadow-[0_0_32px_-8px_var(--neon-rose)]" },
+  { slug: "daily-disposable", title: "Daily disposables", text: "Fresh pair every day", tone: "hover:border-brand/50 hover:shadow-[0_0_32px_-8px_var(--brand)]" },
+  { slug: "monthly", title: "Monthly lenses", text: "Comfort that lasts", tone: "hover:border-brand-soft/50 hover:shadow-[0_0_32px_-8px_var(--brand-soft)]" },
+  { slug: "toric", title: "Toric for astigmatism", text: "Stable, sharp vision", tone: "hover:border-brand/50 hover:shadow-[0_0_32px_-8px_var(--brand)]" },
+  { slug: "coloured", title: "Coloured lenses", text: "Natural-looking shades", tone: "hover:border-brand-soft/50 hover:shadow-[0_0_32px_-8px_var(--brand-soft)]" },
 ];
 
 async function getHome(): Promise<HomeFeed | null> {
@@ -35,14 +35,14 @@ export default async function HomePage() {
   const home = await getHome();
   return (
     <>
-      <section className="relative overflow-hidden border-b border-white/10">
+      <section className="relative overflow-hidden border-b border-black/10">
         <div className="container-page grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-2">
           <div className="space-y-6">
             <p className="inline-flex items-center gap-2 glass rounded-full px-3 py-1 text-xs font-medium text-muted-foreground">
               <Stethoscope className="size-3.5 text-primary" /> Prescriptions verified by optometrists
             </p>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              See clearly. <span className="neon-text">Order with confidence.</span>
+              See clearly. <span className="brand-text">Order with confidence.</span>
             </h1>
             <p className="max-w-lg text-lg text-muted-foreground">
               Genuine daily, monthly, toric and multifocal contact lenses, matched to your exact prescription for each eye.
@@ -59,10 +59,10 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="relative mx-auto hidden aspect-square w-full max-w-md lg:block" aria-hidden>
-            <div className="absolute inset-0 rounded-full border-[18px] border-neon-blue/30 shadow-[0_0_80px_-10px_var(--neon-blue)]" />
-            <div className="absolute inset-12 rounded-full border-[10px] border-neon-rose/45 shadow-[0_0_60px_-10px_var(--neon-rose)]" />
+            <div className="absolute inset-0 rounded-full border-[18px] border-brand/30 shadow-[0_0_80px_-10px_var(--brand)]" />
+            <div className="absolute inset-12 rounded-full border-[10px] border-brand-soft/45 shadow-[0_0_60px_-10px_var(--brand-soft)]" />
             <div className="glass absolute inset-28 rounded-full" />
-            <div className="absolute inset-[42%] rounded-full bg-gradient-to-br from-neon-blue to-neon-rose shadow-[0_0_50px_var(--neon-blue)]" />
+            <div className="absolute inset-[42%] rounded-full bg-gradient-to-br from-brand to-brand-soft shadow-[0_0_50px_var(--brand)]" />
           </div>
         </div>
       </section>
@@ -109,7 +109,7 @@ export default async function HomePage() {
           <h2 id="brands-heading" className="text-2xl font-semibold tracking-tight">Brands we carry</h2>
           <div className="flex flex-wrap gap-3">
             {home.brands.map((b) => (
-              <Link key={b.slug} href={`/brands/${b.slug}`} className="glass rounded-full px-4 py-2 text-sm transition-colors hover:border-neon-rose/60 hover:text-neon-rose">
+              <Link key={b.slug} href={`/brands/${b.slug}`} className="glass rounded-full px-4 py-2 text-sm transition-colors hover:border-brand-soft/60 hover:text-brand-soft">
                 {b.name}
               </Link>
             ))}
