@@ -2,7 +2,7 @@
 
 import { Heart, LogOut, Menu, ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-cart";
 import { NAV_CATEGORIES, STORE_NAME } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 import { useUi } from "@/stores/ui-store";
 
 import { CartDrawer } from "./cart-drawer";
@@ -35,6 +36,15 @@ function Logo() {
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const navLinkClass = (href: string) =>
+    cn(
+      "relative flex h-full items-center border-b-2 transition-colors",
+      isActive(href)
+        ? "border-primary font-medium text-primary"
+        : "border-transparent text-muted-foreground hover:text-foreground",
+    );
   const { profile, isLoggedIn, logout } = useAuth();
   const { count } = useCart();
   const { cartOpen, setCartOpen, mobileNavOpen, setMobileNavOpen } = useUi();
@@ -122,11 +132,20 @@ export function Header() {
       <nav className="hidden border-t lg:block" aria-label="Categories">
         <div className="container-page flex h-11 items-center gap-6 text-sm">
           {NAV_CATEGORIES.map((c) => (
-            <Link key={c.slug} href={`/categories/${c.slug}`} className="text-muted-foreground transition-colors hover:text-foreground">
+            <Link
+              key={c.slug}
+              href={`/categories/${c.slug}`}
+              aria-current={isActive(`/categories/${c.slug}`) ? "page" : undefined}
+              className={navLinkClass(`/categories/${c.slug}`)}
+            >
               {c.label}
             </Link>
           ))}
-          <Link href="/brands" className="text-muted-foreground transition-colors hover:text-foreground">
+          <Link
+            href="/brands"
+            aria-current={isActive("/brands") ? "page" : undefined}
+            className={navLinkClass("/brands")}
+          >
             Brands
           </Link>
           <Link href="/products" className="ml-auto font-medium text-primary hover:underline">
@@ -151,7 +170,11 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileNavOpen(false)}
-                className="rounded-md px-2 py-2.5 text-sm hover:bg-muted"
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={cn(
+                  "rounded-md px-2 py-2.5 text-sm hover:bg-muted",
+                  isActive(item.href) && "bg-primary/10 font-medium text-primary",
+                )}
               >
                 {item.label}
               </Link>
