@@ -22,3 +22,6 @@ __pycache__/
 graphify-out/cache/
 # playwright mcp artifacts
 .playwright-mcp/
+
+# graphify knowledge graph (local, regenerated)
+graphify-out/
