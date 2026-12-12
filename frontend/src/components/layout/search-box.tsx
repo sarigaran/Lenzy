@@ -74,11 +74,11 @@ export function SearchBox({ onNavigate }: { onNavigate?: () => void }) {
         aria-label="Search products"
         aria-controls={listId}
         aria-expanded={open && !!data}
-        className="h-10 pl-9"
+        className="h-10 rounded-full pl-9"
         maxLength={100}
       />
       {open && debounced.length >= 2 && data && (data.products.length > 0 || data.brands.length > 0) && (
-        <div id={listId} className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-lg border bg-popover shadow-lg">
+        <div id={listId} className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-xl glass-strong">
           {data.brands.length > 0 && (
             <div className="border-b p-2">
               <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">Brands</p>

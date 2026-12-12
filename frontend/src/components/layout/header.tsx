@@ -26,8 +26,8 @@ import { SearchBox } from "./search-box";
 function Logo() {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
-      <span className="grid size-8 place-items-center rounded-full border-2 border-primary">
-        <span className="size-3 rounded-full bg-primary" />
+      <span className="grid size-8 place-items-center rounded-full border-2 border-neon-blue shadow-[0_0_14px_-2px_var(--neon-blue)]">
+        <span className="size-3 rounded-full bg-neon-rose shadow-[0_0_10px_var(--neon-rose)]" />
       </span>
       <span className="text-lg">{STORE_NAME}</span>
     </Link>
@@ -42,7 +42,7 @@ export function Header() {
     cn(
       "relative flex h-full items-center border-b-2 transition-colors",
       isActive(href)
-        ? "border-primary font-medium text-primary"
+        ? "border-neon-blue font-medium text-neon-blue [text-shadow:0_0_12px_var(--neon-blue)]"
         : "border-transparent text-muted-foreground hover:text-foreground",
     );
   const { profile, isLoggedIn, logout } = useAuth();
@@ -50,8 +50,8 @@ export function Header() {
   const { cartOpen, setCartOpen, mobileNavOpen, setMobileNavOpen } = useUi();
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-      <div className="bg-primary px-4 py-1.5 text-center text-xs text-primary-foreground">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-background/55 shadow-[inset_0_-1px_0_0_oklch(1_0_0/6%)] backdrop-blur-2xl backdrop-saturate-150">
+      <div className="bg-gradient-to-r from-neon-blue via-[oklch(0.7_0.22_300)] to-neon-rose px-4 py-1.5 text-center text-xs font-medium text-primary-foreground">
         Genuine lenses · Prescriptions verified by optometrists · Free delivery on eligible orders
       </div>
       <div className="container-page flex h-16 items-center gap-4">
@@ -119,7 +119,7 @@ export function Header() {
           >
             <ShoppingBag />
             {count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+              <span className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-neon-rose px-1 text-[10px] font-semibold text-white shadow-[0_0_10px_var(--neon-rose)]">
                 {count}
               </span>
             )}
@@ -172,8 +172,8 @@ export function Header() {
                 onClick={() => setMobileNavOpen(false)}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "rounded-md px-2 py-2.5 text-sm hover:bg-muted",
-                  isActive(item.href) && "bg-primary/10 font-medium text-primary",
+                  "rounded-md px-2 py-2.5 text-sm hover:bg-white/10",
+                  isActive(item.href) && "bg-neon-blue/15 font-medium text-neon-blue",
                 )}
               >
                 {item.label}

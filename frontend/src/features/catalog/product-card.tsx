@@ -13,13 +13,18 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="group flex flex-col overflow-hidden glass rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-neon-blue/50 hover:shadow-[0_0_32px_-8px_var(--neon-blue)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
-      <div className="relative">
-        <ProductImage src={product.image} alt={product.name} className="aspect-square" priority={priority} />
-        <div className="absolute left-2 top-2 flex flex-col gap-1">
+      <div className="relative p-2 pb-0">
+        <ProductImage
+          src={product.image}
+          alt={product.name}
+          className="aspect-square rounded-xl ring-1 ring-white/10"
+          priority={priority}
+        />
+        <div className="absolute left-4 top-4 flex flex-col gap-1">
           {product.lens_type && <Badge variant="secondary">{product.lens_type}</Badge>}
-          {!product.in_stock && <Badge variant="outline" className="bg-background">Out of stock</Badge>}
+          {!product.in_stock && <Badge variant="outline" className="border-neon-rose/50 bg-black/50 text-neon-rose backdrop-blur-md">Out of stock</Badge>}
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-4">
