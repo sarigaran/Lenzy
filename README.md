@@ -17,6 +17,8 @@ frappe-bench/           local dev bench (gitignored)
 
 ## Local development
 
+Setting up a new machine? See [docs/setup.md](docs/setup.md) first.
+
 Prerequisites: Python 3.14, Node 24 (`nvm use 24`), yarn, MariaDB 11.x (utf8mb4), Redis, wkhtmltopdf (invoices).
 
 ```bash

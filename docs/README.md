@@ -14,6 +14,7 @@ Next.js storefront + Frappe (`lens_commerce` app) backend + MariaDB, modular mon
 | 7 | [07-auth-permissions.md](07-auth-permissions.md) | Authentication, sessions, CSRF, roles, record-level permissions |
 | 8 | [08-compliance.md](08-compliance.md) | Indian regulatory checklist (review with counsel before launch) |
 | 9 | [09-roadmap.md](09-roadmap.md) | 13 phases with deliverables and exit criteria |
+| — | [setup.md](setup.md) | New machine setup: prerequisites, non-git files, bench gotchas, verification |
 
 ## Decisions taken in this plan (deviations / additions to the brief)
 
